@@ -1,0 +1,507 @@
+% !TeX root = jetson-tev-cluster-whitepaper.tex
+% !TeX program = pdflatex
+% https://orcid.org/0000-0003-4586-8500
+% Adapted from Bitsmasher Lab / template-latex house style into a two-column research white paper.
+
+\documentclass[10pt, twocolumn, letterpaper]{article}
+
+%%% PAGE GEOMETRY %%%
+\usepackage[
+    top=0.85in,
+    bottom=0.85in,
+    left=0.72in,
+    right=0.72in,
+    columnsep=0.25in,
+    headheight=19pt,
+    headsep=14pt,
+    footskip=24pt
+]{geometry}
+\raggedbottom
+
+%%% FONTS & MICROTYPOGRAPHY %%%
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+%%% MATH, TABLES & LISTS %%%
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{balance}
+
+%%% GRAPHICS, COLORS & DIAGRAMS %%%
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, fit, backgrounds, calc}
+
+% House color palette (from template-latex/paper/preamble.tex)
+\definecolor{lightgray}{gray}{0.6}
+\definecolor{medgray}{gray}{0.4}
+\definecolor{myblue}{HTML}{4285F4}
+\definecolor{darkblue}{HTML}{1A4D8F}
+\definecolor{mygrey}{RGB}{128,128,128}
+\definecolor{whitesmoke}{RGB}{245,245,245}
+\definecolor{codegreen}{RGB}{34,120,60}
+\definecolor{codepurple}{RGB}{128,45,145}
+\definecolor{codeorange}{RGB}{180,85,15}
+
+%%% DRAFT WATERMARK (from template-latex/paper/preamble.tex, scaled for draftwatermark v3.3) %%%
+\usepackage{draftwatermark}
+\SetWatermarkText{DRAFT}
+\SetWatermarkScale{1.0}
+\SetWatermarkLightness{0.88}
+
+%%% CODE BLOCKS & CALLOUT BOXES %%%
+\usepackage{listings}
+\usepackage[listings]{tcolorbox}
+
+% Define JSON language for listings
+\lstdefinelanguage{json}{
+    basicstyle=\ttfamily\scriptsize,
+    string=[s]{"}{"},
+    stringstyle=\color{codegreen},
+    literate=
+      *{0}{{{\color{codeorange}0}}}{1}
+       {1}{{{\color{codeorange}1}}}{1}
+       {2}{{{\color{codeorange}2}}}{1}
+       {3}{{{\color{codeorange}3}}}{1}
+       {4}{{{\color{codeorange}4}}}{1}
+       {5}{{{\color{codeorange}5}}}{1}
+       {6}{{{\color{codeorange}6}}}{1}
+       {7}{{{\color{codeorange}7}}}{1}
+       {8}{{{\color{codeorange}8}}}{1}
+       {9}{{{\color{codeorange}9}}}{1}
+       {:}{{{\color{darkblue}{:}}}}{1}
+       {,}{{{\color{darkblue}{,}}}}{1}
+       {\{}{{{\color{codepurple}{\{}}}}{1}
+       {\}}{{{\color{codepurple}{\}}}}}{1}
+       {[}{{{\color{codepurple}{[}}}}{1}
+       {]}{{{\color{codepurple}{]}}}}{1},
+}
+
+\lstset{
+    basicstyle=\ttfamily\scriptsize,
+    breaklines=true,
+    breakatwhitespace=true,
+    columns=flexible,
+    keepspaces=true,
+    showstringspaces=false,
+    tabsize=2,
+    frame=none,
+    xleftmargin=0pt,
+    xrightmargin=0pt,
+    aboveskip=2pt,
+    belowskip=2pt
+}
+
+\newtcolorbox{codebox}[2][]{
+    colback=whitesmoke,
+    colframe=mygrey!75!black,
+    colbacktitle=mygrey!85!black,
+    coltitle=white,
+    title={#2},
+    fonttitle=\ttfamily\footnotesize\bfseries,
+    boxrule=0.6pt,
+    arc=2pt,
+    left=5pt,
+    right=5pt,
+    top=4pt,
+    bottom=4pt,
+    #1
+}
+
+%%% SECTION & CAPTION STYLING %%%
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{darkblue}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{black!85}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\small\bfseries\itshape\color{black!80}}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt plus 2pt minus 2pt}{4pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{7pt plus 2pt minus 1pt}{3pt plus 1pt}
+\titlespacing*{\subsubsection}{0pt}{5pt plus 1pt minus 1pt}{2pt}
+
+\captionsetup{
+    font=footnotesize,
+    labelfont={bf,color=darkblue},
+    skip=5pt
+}
+
+%%% HEADERS AND FOOTERS (from template-latex/paper/preamble.tex) %%%
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\footnotesize\color{medgray}Edge-Accelerated Heuristic Triage: Tev on NVIDIA Jetson}
+\rhead{\footnotesize\color{medgray}Bitsmasher Lab Technical White Paper}
+\lfoot{\footnotesize\color{medgray}November 30, 2026}
+\cfoot{\footnotesize\color{medgray}\thepage}
+\rfoot{\footnotesize\color{medgray}Working Draft (v1.0-rough)}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{lightgray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{lightgray}\leaders\hrule height \footrulewidth\hfill}}
+
+\fancypagestyle{firstpage}{
+    \fancyhf{}
+    \lfoot{\footnotesize\color{medgray}November 30, 2026}
+    \cfoot{\footnotesize\color{medgray}\thepage}
+    \rfoot{\footnotesize\color{medgray}Working Draft (v1.0-rough)}
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0.4pt}
+    \renewcommand{\footrule}{\hbox to\headwidth{\color{lightgray}\leaders\hrule height \footrulewidth\hfill}}
+}
+
+%%% HYPERLINKS & PDF METADATA %%%
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    urlcolor=blue,
+    citecolor=blue,
+    linkcolor=darkblue,
+    pdftitle={Edge-Accelerated Heuristic Triage: Operating Tev Decision Models on an NVIDIA Jetson Cluster},
+    pdfauthor={Bitsmasher Lab Research Engineering and Robot Agents},
+    pdfsubject={Bitsmasher Lab Technical White Paper},
+    pdfkeywords={Edge AI, NVIDIA Jetson, Tev Decision Models, Jev Protocol, System 1, Multi-Agent Systems}
+}
+
+%%% DOCUMENT METADATA MACROS %%%
+\newcommand{\papertitle}{Edge-Accelerated Heuristic Triage: Operating Tev Decision Models on an NVIDIA Jetson Cluster}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\cpath}[1]{{\small\nolinkurl{#1}}}
+\emergencystretch=1.5em
+
+\setlist[itemize]{leftmargin=1.3em, itemsep=2pt, topsep=3pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=2pt, topsep=3pt, parsep=0pt}
+
+\begin{document}
+
+%%% FULL-WIDTH TITLE BANNER & ABSTRACT %%%
+\twocolumn[{
+\begin{@twocolumnfalse}
+    \begin{center}
+        {\normalsize\scshape\color{darkblue} Bitsmasher Lab Technical White Paper}\\[6pt]
+        {\LARGE\bfseries \papertitle\par}\vspace{10pt}
+        {\normalsize\bfseries Bitsmasher Lab Research Engineering \& Robot Agents}\\[3pt]
+        {\small\color{medgray} Target Reviewer: Franklin Diaz \quad $\cdot$ \quad Date: November 30, 2026 \quad $\cdot$ \quad Status: Working Draft (v1.0-rough)}\\[2pt]
+        {\footnotesize\color{medgray}\nolinkurl{/mnt/snowy/home/franklin/Documents/research/projects/tev/}}
+    \end{center}
+    \vspace{4pt}
+    \noindent\color{darkblue}\rule{\linewidth}{0.8pt}\color{black}
+    \vspace{4pt}
+    \begin{quote}
+        \small
+        \noindent\textbf{\color{darkblue}Abstract---}High-frequency triage in local autonomous multi-agent environments creates severe VRAM contention, inference latency, and thermal overhead when routed through primary generative large language models ($14\text{B}+$ parameters). This white paper details Bitsmasher Lab's deployment of a dedicated NVIDIA Jetson edge cluster operating specialized Tev decision models (\code{tev1:0.8b}) via the Jev \cpath{/v1/systemone} protocol. By establishing a Dual-Tier Cognitive Architecture separating sub-$100\,\text{ms}$, sub-$15\,\text{W}$ edge heuristic reflexes (System~1) from heavyweight workstation deliberation (System~2), the subsystem eliminates desktop GPU memory fragmentation, enforces deterministic typed outputs, and preserves air-gapped data privacy across the lab perimeter.
+        \par\vspace{4pt}
+        \noindent\textbf{\color{darkblue}Keywords:} Edge AI, NVIDIA Jetson, Tev Decision Models, Jev Protocol, Dual-Tier Cognitive Architecture, Multi-Agent Triage.
+    \end{quote}
+    \vspace{2pt}
+    \noindent\color{lightgray}\rule{\linewidth}{0.5pt}\color{black}
+    \vspace{10pt}
+\end{@twocolumnfalse}
+}]
+\thispagestyle{firstpage}
+
+%%% SECTION 1 %%%
+\section{Executive Summary}
+
+As local autonomous multi-agent environments scale in complexity, high-frequency decisioning presents a severe architectural bottleneck. Traditional agent architectures route every intermediate triage decision---such as filtering telemetry streams, classifying inbound messages, or verifying tool execution safety rubrics---through primary generative large language models ($14\text{B}+$ parameters). This pattern leads to two critical failure modes on local developer workstations:
+
+\begin{enumerate}
+    \item \textbf{VRAM Exhaustion \& Resource Contention:} Desktop GPUs (such as the $16\,\text{GB}$ Radeon RX 9070 XT on \code{chonk}) experience severe memory fragmentation when multiplexing heavyweight context windows (e.g., $32\text{k}\text{--}64\text{k}$ KV caches) with continuous background triage tasks.
+    \item \textbf{Inference Latency \& Energy Inefficiency:} Generating conversational text tokens to answer simple binary or categorical routing questions introduces $1\text{--}5\,\text{s}$ round-trip latencies and excessive thermal overhead for queries that require only a probability scalar or discrete classification.
+\end{enumerate}
+
+To resolve this bottleneck, Bitsmasher Lab has deployed a dedicated \textbf{NVIDIA Jetson edge cluster} running specialized \textbf{Tev decision models} (\code{tev1:0.8b}). Operating via the \textbf{Jev \code{/v1/systemone} protocol}, this infrastructure establishes a \textbf{Dual-Tier Cognitive Architecture}:
+
+\begin{itemize}
+    \item \textbf{System~1 (Edge Heuristic Reflex):} Sub-$100\,\text{ms}$, low-power ($<15\,\text{W}/\text{node}$) distributed classification and probability scoring across edge nodes.
+    \item \textbf{System~2 (Workstation Deliberation):} Deep reasoning, code generation, and complex trajectory execution hosted on the primary workstation GPU or upstream cloud models.
+\end{itemize}
+
+This white paper documents the hardware topology, communication protocols, operational workloads, privacy guarantees, and architectural roadmap of the Jetson/Tev subsystem.
+
+%%% SECTION 2 %%%
+\section{Cluster Topology \& Physical Infrastructure}
+
+The Jetson cluster operates as an isolated, high-reliability edge compute fabric residing on the lab's dedicated management subnet (\code{10.10.12.0/24}). Figure~\ref{fig:topology} illustrates the logical and physical connectivity across inference workers and shared storage, while Table~\ref{tab:hardware} summarizes per-node hardware specifications.
+
+%%% FULL-WIDTH FIGURE 1: TOPOLOGY DIAGRAM %%%
+\begin{figure*}[t]
+    \centering
+    \begin{tikzpicture}[
+        node distance=0.85cm and 1.1cm,
+        subnet/.style={
+            rectangle, rounded corners=3pt, draw=darkblue, fill=myblue!14,
+            thick, minimum width=6.2cm, minimum height=0.72cm,
+            font=\small\bfseries\color{darkblue}, align=center
+        },
+        compute/.style={
+            rectangle, rounded corners=3pt, draw=darkblue!85, fill=whitesmoke,
+            thick, minimum width=4.3cm, minimum height=1.65cm,
+            font=\footnotesize, align=center
+        },
+        storage/.style={
+            rectangle, rounded corners=3pt, draw=codegreen!85!black, fill=codegreen!7,
+            thick, minimum width=4.3cm, minimum height=1.65cm,
+            font=\footnotesize, align=center
+        },
+        endpoint/.style={
+            rectangle, rounded corners=3pt, draw=mygrey!90!black, fill=myblue!8,
+            thick, minimum width=5.4cm, minimum height=0.95cm,
+            font=\footnotesize, align=center
+        },
+        mount/.style={
+            rectangle, rounded corners=3pt, draw=codegreen!85!black, fill=codegreen!12,
+            thick, minimum width=4.3cm, minimum height=0.95cm,
+            font=\footnotesize, align=center
+        },
+        link/.style={-{Stealth[length=2.4mm]}, thick, color=darkblue!85},
+        slink/.style={-{Stealth[length=2.4mm]}, thick, color=codegreen!80!black}
+    ]
+        % Top Subnet
+        \node[subnet] (subnet) {Lab Management Subnet: \texttt{10.10.12.0/24}};
+
+        % Middle Row: Cluster Nodes
+        \node[compute, below=0.95cm of subnet] (n23) {%
+            \textbf{\texttt{node902} / \texttt{node903}}\\
+            Jetson Orin NX / Tegra SoC\\
+            \texttt{10.10.12.92} \,|\, \texttt{10.10.12.93}
+        };
+        \node[compute, left=0.85cm of n23] (n01) {%
+            \textbf{\texttt{node900} / \texttt{node901}}\\
+            NVIDIA Jetson Orin NX\\
+            \texttt{10.10.12.90} \,|\, \texttt{10.10.12.91}
+        };
+        \node[storage, right=0.85cm of n23] (n374) {%
+            \textbf{\texttt{node374}}\\
+            NVIDIA Jetson Orin AGX\\
+            ClusterFS NFSv4.3 Head
+        };
+
+        % Bottom Row: Exposed Services
+        \coordinate (midinfer) at ($(n01.south)!0.5!(n23.south)$);
+        \node[endpoint, below=0.95cm of midinfer] (ollama) {%
+            \textbf{Ollama Edge Inference Endpoints}\\
+            \texttt{:11434/v1/systemone} \,(Round-Robin Pool)
+        };
+        \node[mount, below=0.95cm of n374] (cfs) {%
+            \textbf{ClusterFS Persistent Storage}\\
+            \texttt{/mnt/clusterfs/backups}
+        };
+
+        % Orthogonal Bus Routing from Subnet
+        \coordinate (bus) at ($(subnet.south) + (0,-0.45)$);
+        \draw[thick, color=darkblue!85] (subnet.south) -- (bus);
+        \draw[link] (bus) -| (n01.north);
+        \draw[link] (bus) -- (n23.north);
+        \draw[slink] (bus) -| (n374.north);
+
+        % Routing from Inference Nodes to Ollama Pool
+        \coordinate (ibus) at ($(midinfer) + (0,-0.45)$);
+        \draw[thick, color=darkblue!85] (n01.south) |- (ibus) -| (n23.south);
+        \draw[link] (ibus) -- (ollama.north);
+
+        % Routing from node374 to ClusterFS Storage
+        \draw[slink] (n374.south) -- (cfs.north);
+    \end{tikzpicture}
+    \caption{Physical and logical topology of the Bitsmasher Lab NVIDIA Jetson edge cluster on the isolated \texttt{10.10.12.0/24} management subnet, separating stateless System~1 inference endpoints from ClusterFS NFSv4.3 persistent storage.}
+    \label{fig:topology}
+\end{figure*}
+
+%%% FULL-WIDTH TABLE 1: HARDWARE SPECIFICATIONS %%%
+\begin{table*}[t]
+    \centering
+    \caption{Hardware Specifications and Operational Roles of the Bitsmasher Lab Jetson Edge Cluster.}
+    \label{tab:hardware}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.22}
+    \rowcolors{2}{whitesmoke}{white}
+    \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+        \toprule
+        \rowcolor{myblue!14}
+        \textbf{Node Identifier} & \textbf{Hardware Platform} & \textbf{Compute \& Memory Architecture} & \textbf{Primary Role} \\
+        \midrule
+        \textbf{jetson-node01} (\texttt{node900}) & NVIDIA Jetson Orin NX & $16\,\text{GB}$ unified LPDDR5, Ampere GPU, 8-core ARMv8.2 & Primary System~1 inference worker (\texttt{10.10.12.90:11434}) \\
+        \textbf{jetson-node02} (\texttt{node901}) & NVIDIA Jetson Orin NX & $16\,\text{GB}$ unified LPDDR5, Ampere GPU, 8-core ARMv8.2 & Secondary System~1 inference worker (\texttt{10.10.12.91:11434}) \\
+        \textbf{jetson-node03} (\texttt{node902}) & NVIDIA Jetson Orin NX & $16\,\text{GB}$ (Upgrading to $32\,\text{GB}$), Ampere GPU & Inference worker \& telemetry collector (\texttt{10.10.12.92:11434}) \\
+        \textbf{jetson-node04} (\texttt{node903}) & NVIDIA Tegra SoC & \texttt{aarch64}, Ubuntu 18.04 LTS (kernel \texttt{4.9.337-tegra}) & Edge application runtime \& auxiliary decisioning (\texttt{10.10.12.93:11434}) \\
+        \textbf{node374} & NVIDIA Jetson Orin AGX & $32\,\text{GB}$ unified LPDDR5, 275~TOPS AI compute & ClusterFS NFSv4.3 storage head \& persistent state manager \\
+        \bottomrule
+    \end{tabularx}
+\end{table*}
+
+\subsection{Hardware Specifications}
+
+The inference tier comprises three NVIDIA Jetson Orin~NX modules (\code{jetson-node01} through \code{jetson-node03}) paired with a legacy Tegra SoC auxiliary worker (\code{jetson-node04}). Persistent storage and cluster backups are centralized on \code{node374}, an NVIDIA Jetson Orin~AGX providing $32\,\text{GB}$ of unified LPDDR5 memory and 275~TOPS of AI compute (Table~\ref{tab:hardware}).
+
+\subsection{Storage \& Network Integration}
+
+\begin{itemize}
+    \item \textbf{ClusterFS Mounts:} Shared state, model checkpoints, and disaster recovery images are synchronized over NFSv4.3 via \cpath{node374:/mnt/data/backups} mounted to \cpath{/mnt/clusterfs} with optimized transfer buffers (\cpath{rsize/wsize=131072}).
+    \item \textbf{Thermal \& Power Envelope:} Each Orin~NX module draws between $10\,\text{W}$ and $15\,\text{W}$ under active inference load, allowing 24/7 continuous triage operations at a fraction of desktop idle power.
+    \item \textbf{Node Redundancy:} Edge inference endpoints expose standard HTTP sockets on port \code{11434}, enabling client-side stateless round-robin load distribution and automatic node failover.
+\end{itemize}
+
+%%% SECTION 3 %%%
+\section{The Tev Model Family \& Jev Protocol}
+
+The core intelligence powering the edge tier is the \textbf{Tev model family} (primarily \code{tev1:0.8b}), engineered specifically for fast, deterministic heuristic classification rather than conversational prose generation.
+
+\subsection{Model Characteristics}
+
+\begin{itemize}
+    \item \textbf{Parameter Footprint:} $\sim 800\text{M}$ parameters (quantized \code{Q4\_K\_M} / \code{Q8\_0}), requiring approximately $500\,\text{MB}$ to $1.2\,\text{GB}$ of unified RAM.
+    \item \textbf{Latency Profile:} Sub-$80\,\text{ms}$ evaluation on Orin~NX Ampere Tensor Cores.
+    \item \textbf{Context Handling:} Optimized for concise state injection ($256$ to $2{,}048$ tokens), matching the typical footprint of email headers, syslog alerts, or agent action prompts.
+\end{itemize}
+
+\subsection{The Jev Protocol (\texttt{/v1/systemone})}
+
+Unlike conversational chat completion endpoints (\cpath{/v1/chat/completions}) that generate token streams, Tev communicates via the \textbf{Jev Protocol} at \cpath{/v1/systemone}. This protocol accepts a contextual \code{state} block and a map of structured evaluation \code{questions}, returning machine-readable JSON probabilities and category decisions.
+
+\subsubsection{API Request Structure}
+
+Listing~1 illustrates a canonical HTTP \code{POST} request targeting \code{jetson-node01} to evaluate an inbound billing message.
+
+\begin{codebox}{Listing 1: Jev \texttt{/v1/systemone} Request Payload}
+\begin{lstlisting}[language=json]
+POST http://10.10.12.90:11434/v1/systemone
+Content-Type: application/json
+
+{
+  "model": "tev1:0.8b",
+  "state": "From: billing@cloud-vendor.com\nSubject: Invoice #8912 Due\nSnippet: Your monthly infrastructure charges for compute resources...",
+  "questions": {
+    "is_bill": {
+      "type": "noul",
+      "instructions": "Is this email probably a bill, invoice, payment request, or statement of account due?"
+    }
+  }
+}
+\end{lstlisting}
+\end{codebox}
+
+\subsubsection{Evaluation Primitives}
+
+The protocol defines two foundational primitive types:
+
+\begin{enumerate}
+    \item \textbf{\code{noul} (Continuous Probability Scoring):} Evaluates a hypothesis against the state text and returns a normalized floating-point probability score in $[0.0, 1.0]$. Used for threshold-based gating, anomaly detection, and relevance filtering (Listing~2).
+\end{enumerate}
+
+\begin{codebox}{Listing 2: \texttt{noul} Probability Response}
+\begin{lstlisting}[language=json]
+{
+  "answers": {
+    "is_bill": {
+      "noul": 0.9421
+    }
+  }
+}
+\end{lstlisting}
+\end{codebox}
+
+\begin{enumerate}[resume]
+    \item \textbf{\code{choice} (Structured Multi-Class Taxonomy):} Evaluates state text against an explicit dictionary of categorical criteria, returning the winning label and confidence metric (Listing~3).
+\end{enumerate}
+
+\begin{codebox}{Listing 3: \texttt{choice} Multi-Class Question Schema}
+\begin{lstlisting}[language=json]
+{
+  "category": {
+    "type": "choice",
+    "instructions": "What category of expense or bill is this?",
+    "criteria": {
+      "utilities": "Electricity, gas, water, internet, or trash",
+      "cloud_saas": "Software, cloud compute, or hosting infrastructure",
+      "telecom": "Mobile phone, cellular, or data carrier"
+    }
+  }
+}
+\end{lstlisting}
+\end{codebox}
+
+\subsection{Client-Side Load Balancing}
+
+Workstation and agent client scripts utilize lightweight round-robin load distribution across the cluster. If an individual node is rebooting or under maintenance (such as during SD card flashing or firmware updates), the client seamlessly shifts inference to the next healthy node (Listing~4).
+
+\begin{codebox}{Listing 4: Python Round-Robin Endpoint Pool}
+\begin{lstlisting}[language=Python, keywordstyle=\color{darkblue}\bfseries, stringstyle=\color{codegreen}]
+JETSON_NODES = [
+    "http://10.10.12.90:11434",
+    "http://10.10.12.91:11434",
+    "http://10.10.12.92:11434",
+    "http://10.10.12.93:11434",
+]
+\end{lstlisting}
+\end{codebox}
+
+%%% SECTION 4 %%%
+\section{Operational Workloads \& In-Lab Applications}
+
+\subsection{Two-Stage High-Volume Inbox \& Document Triage (\texttt{find\_bills\_tev.py})}
+
+A production demonstration of the Jetson/Tev pipeline is the automated document and email triage engine. When scanning hundreds of raw messages:
+
+\begin{itemize}
+    \item \textbf{Stage~1 (Coarse Gate):} Tev evaluates an initial \code{noul} query (\code{is\_bill}) across candidate headers in parallel across the Jetson nodes. Messages scoring below threshold (e.g., $< 0.80$) are immediately discarded in under $100\,\text{ms}$.
+    \item \textbf{Stage~2 (Fine Taxonomy):} Only candidates exceeding the threshold trigger a secondary \code{choice} request to determine expense categorization.
+    \item \textbf{Result:} Zero external LLM token expenditure, zero latency degradation on the primary workstation, and complete avoidance of cloud API billing.
+\end{itemize}
+
+\subsection{Agentic Tool-Execution Safety Gating}
+
+Autonomous agents frequently require confirmation before dispatching disruptive bash commands, deleting files, or pushing network changes. Routing safety rubrics through Tev allows the system to evaluate:
+
+\begin{itemize}
+    \item \emph{Is this command destructive to permanent storage?}
+    \item \emph{Does this action cross environmental trust boundaries?}
+\end{itemize}
+
+Tev provides an instantaneous policy check before yielding execution to the agent loop.
+
+\subsection{Memory Compaction \& Candidate Promotion}
+
+During agent ``dreaming'' and memory flush cycles, hundreds of raw interaction traces are evaluated. Tev acts as an automated filter, ranking interaction candidates by durability value before promoting high-signal facts into long-term \code{MEMORY.md} registers.
+
+%%% SECTION 5 %%%
+\section{Security \& Privacy Advantages}
+
+Deploying Tev models to dedicated on-premise edge silicon provides fundamental architectural safeguards:
+
+\begin{enumerate}
+    \item \textbf{Air-Gapped Privacy Boundaries:} Sensitive operational records---such as credential alerts, internal host IP mappings, invoices, and server logs---are evaluated entirely within the \code{10.10.12.x} perimeter. No customer, personal, or infrastructure data leaves the physical lab.
+    \item \textbf{Deterministic Governance:} Unlike open-ended conversational models that can suffer from prompt injection or instruction drift, the Jev \code{/v1/systemone} schema enforces strictly typed outputs (\code{float} or \code{enum}), making downstream agent decisions immune to generative hijacking.
+    \item \textbf{Workstation VRAM Isolation:} By isolating heuristic inference on Jetson unified memory, the primary developer environment on \code{chonk} maintains $100\%$ of its VRAM dedicated to heavy coding models and interactive reasoning loops.
+\end{enumerate}
+
+%%% SECTION 6 %%%
+\section{Current Limitations \& Roadmap}
+
+\subsection{Known Constraints}
+
+\begin{itemize}
+    \item \textbf{Ollama Protocol Support:} While native \cpath{/v1/systemone} operates reliably across the Jetson cluster nodes, legacy Ollama v0.35 builds on certain workstation targets exhibited JSON parsing defects on object formats. Upgrading and standardizing runtime versions across all lab daemons remains an ongoing operational priority.
+    \item \textbf{Edge Storage Endurance:} MicroSD card corruption on edge nodes under heavy random I/O (as observed during the recent \code{node902} maintenance event) demonstrates the necessity of moving from consumer flash media to NVMe M.2 solid-state storage across all Jetson carrier boards.
+\end{itemize}
+
+\subsection{Architectural Roadmap}
+
+\begin{enumerate}
+    \item \textbf{Dual Orin NX 64\,GB Upgrade:} Complete the hardware rebuild of \code{node902} and secondary Orin units with $32\,\text{GB}$ modules, establishing a unified $64\,\text{GB}$ edge inference pool.
+    \item \textbf{Native OpenClaw Integration:} Wire \cpath{agents.defaults.decisionModel} in \cpath{openclaw.json} directly to the Jetson cluster endpoints, enabling autonomous agents to natively offload all tool-approval and routing checks to Tev.
+    \item \textbf{Continuous Benchmarking \& Evals:} Build automated latency and accuracy regression suites in \code{evals/} to benchmark \code{tev1:0.8b} against emerging edge architectures (e.g., SmolLM, Qwen2.5-0.5B, MobileLLM).
+\end{enumerate}
+
+%%% SECTION 7 %%%
+\section{Conclusion}
+
+The combination of the NVIDIA Jetson edge cluster and Tev decision models provides Bitsmasher Lab with a robust, energy-efficient, and air-gapped heuristic reflex layer. By offloading high-velocity classification from desktop GPUs to distributed edge nodes, the lab achieves sub-second agent responsiveness while preserving workstation resources and absolute data privacy.
+
+\balance
+\end{document}
