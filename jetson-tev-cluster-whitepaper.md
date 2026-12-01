@@ -171,9 +171,10 @@ During agent "dreaming" and memory flush cycles, hundreds of raw interaction tra
 
 Deploying Tev models to dedicated on-premise edge silicon provides fundamental architectural safeguards:
 
-1. **Air-Gapped Privacy Boundaries:** Sensitive operational records—such as credential alerts, internal host IP mappings, invoices, and server logs—are evaluated entirely within the `10.10.12.x` perimeter. No customer, personal, or infrastructure data leaves the physical lab.
-2. **Deterministic Governance:** Unlike open-ended conversational models that can suffer from prompt injection or instruction drift, the Jev `/v1/systemone` schema enforces strictly typed outputs (`float` or `enum`), making downstream agent decisions immune to generative hijacking.
+1. **Air-Gapped Privacy Boundaries:** Sensitive operational records—such as credential alerts, internal host IP mappings, invoices, and server logs—are evaluated entirely within the `10.10.12.x` perimeter. No customer, personal, or infrastructure data leaves the physical lab, unlocking zero-egress compliance arbitrage under HIPAA, FERPA, or CUI/defense data-residency mandates.
+2. **Deterministic Governance:** Unlike open-ended conversational models that can suffer from prompt injection or instruction drift, the Jev `/v1/systemone` schema enforces strictly typed outputs (`float` or `enum`), making downstream agent decisions resistant to generative hijacking while supporting cost-weighted three-zone routing (`[2]`).
 3. **Workstation VRAM Isolation:** By isolating heuristic inference on Jetson unified memory, the primary developer environment on `chonk` maintains 100% of its VRAM dedicated to heavy coding models and interactive reasoning loops.
+4. **Legacy-Hardware Containment (Untrusted-OS / Trusted-Function Isolation):** Repurposing end-of-life edge hardware (such as `node903` running Ubuntu 18.04 / kernel 4.9) inside a safety gating plane requires strict architectural containment. Legacy workers are isolated via VLAN micro-segmentation (accepting inbound TCP `11434` solely from `chonk` with zero outbound internet egress), read-only root filesystems, zero stored credentials or tokens, pure-function stateless `/v1/systemone` execution, and randomized canary cross-verification against Orin NX nodes (`node900–902`).
 
 ---
 
@@ -181,12 +182,14 @@ Deploying Tev models to dedicated on-premise edge silicon provides fundamental a
 
 ### 6.1 Known Constraints
 - **Ollama Protocol Support:** While native `/v1/systemone` operates reliably across the Jetson cluster nodes, legacy Ollama v0.35 builds on certain workstation targets exhibited JSON parsing defects on object formats. Upgrading and standardizing runtime versions across all lab daemons remains an ongoing operational priority.
-- **Edge Storage Endurance:** MicroSD card corruption on edge nodes under heavy random I/O (as observed during the recent `node902` maintenance event) demonstrates the necessity of moving from consumer flash media to NVMe M.2 solid-state storage across all Jetson carrier boards.
+- **Edge Storage Endurance & SRE Maintenance Tax:** MicroSD card corruption on edge nodes under heavy random I/O (as observed during the `node902` maintenance event) and legacy OS quirks (`node903` Ubuntu 18.04 / kernel 4.9) demonstrate that depreciated hardware carries \$0 CapEx but non-zero operational TCO. Moving to NVMe M.2 solid-state storage and explicitly measuring Mean Time Between Interventions (MTBI) and SRE maintenance hours is essential for rigorous TCO accounting.
+- **Prompt-Cache TTL Trade-Off & Escalation Tax:** High deflection rates (80–90%) can stretch intervals between System 2 escalations past ~5-minute upstream/local prompt-cache TTLs, risking cache-miss prefill storms on escalated turns; similarly, interactive workloads must satisfy the net timing break-even condition ($T_1 < d \cdot T_2$), and multi-step agent loops must guard against compounding error across decision hops (`[5]`).
 
 ### 6.2 Architectural Roadmap
-1. **Dual Orin NX 64 GB Upgrade:** Complete the hardware rebuild of `node902` and secondary Orin units with 32 GB modules, establishing a unified 64 GB edge inference pool.
-2. **Native OpenClaw Integration:** Wire `agents.defaults.decisionModel` in `openclaw.json` directly to the Jetson cluster endpoints (building on community Ollama Decision plugin patterns [1]), enabling autonomous agents to natively offload all tool-approval and routing checks to Tev.
-3. **Continuous Benchmarking & Evals:** Build automated latency, calibration, perturbation-audit [2], and accuracy regression suites in `evals/` to benchmark `tev1:0.8b` against emerging edge architectures (e.g., SmolLM, Qwen2.5-0.5B, MobileLLM) and evaluate domain-specific Tev fine-tuning recipes [3, 4].
+1. **Minimal Empirical Pilot (Immediate Priority):** Replay 200–500 anonymized OpenClaw events across `node900–903` (see `EXPERIMENTS-AND-USE-CASES.md`) to populate three core empirical tables before expanding manuscript prose: (a) deflection rate and three-zone cost-weighted accuracy/ECE (`[2]`), (b) Orin NX vs. `node903` vs. `chonk`/Gemini Flash latency and $T_1 < d \cdot T_2$ break-even, and (c) avoided full-context wake-ups (15k–60k tokens), prompt-cache TTL impact, and `chonk` VRAM-swap savings.
+2. **Dual Orin NX 64 GB Upgrade & Hardware Viability Frontier:** Complete the NVMe/32 GB rebuild of `node902` and benchmark Orin NX (`node900–902`), legacy Tegra (`node903`), and depreciated CPU-only x86 hardware to establish a concrete **Hardware Viability Frontier** and circular-IT embodied+operational carbon model.
+3. **Native OpenClaw Integration & \$17 Domain Fine-Tuning Track:** Wire `agents.defaults.decisionModel` in `openclaw.json` directly to the Jetson cluster (`[1]`) and, where zero-shot `tev1:0.8b` exhibits miscalibration on Stash House / OpenClaw rubrics, apply a one-time ~\$17 domain fine-tune (`[3, 4]`)—or a \$0 run on CU Boulder CURC Alpine Trailhead GPUs—rather than incurring recurring cloud API spend.
+4. **Continuous Benchmarking & Evals:** Build automated latency, calibration, perturbation-audit (`[2]`), temporal multi-step DAG (`[5]`), and legacy-OS containment suites in `evals/` to benchmark `tev1:0.8b` against emerging edge architectures (e.g., SmolLM, Qwen2.5-0.5B, MobileLLM).
 
 ---
 
