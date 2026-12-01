@@ -361,7 +361,7 @@ The edge inference tier consists strictly of four NVIDIA Jetson nodes: three Jet
 %%% SECTION 3 %%%
 \section{The Tev Model Family \& Jev Protocol}
 
-The core intelligence powering the edge tier is the \textbf{Tev model family} (primarily \code{tev1:0.8b}), engineered specifically for fast, deterministic heuristic classification rather than conversational prose generation~\cite{atnagulov2026openclaw}.
+The core intelligence powering the edge tier is the \textbf{Tev model family} (primarily \code{tev1:0.8b}), an open-weight, Jev-inspired decision model family engineered specifically for fast, deterministic heuristic classification rather than conversational prose generation~\cite{atnagulov2026openclaw,elmghari2026jev,together2026tev1}.
 
 \subsection{Model Characteristics}
 
@@ -506,7 +506,7 @@ Deploying Tev models to dedicated on-premise edge silicon provides fundamental a
 \begin{enumerate}
     \item \textbf{Dual Orin NX 64\,GB Upgrade:} Complete the hardware rebuild of \code{node902} and secondary Orin units with $32\,\text{GB}$ modules, establishing a unified $64\,\text{GB}$ edge inference pool.
     \item \textbf{Native OpenClaw Integration:} Wire \cpath{agents.defaults.decisionModel} in \cpath{openclaw.json} directly to the Jetson cluster endpoints (building on community Ollama Decision plugin patterns~\cite{atnagulov2026openclaw}), enabling autonomous agents to natively offload all tool-approval and routing checks to Tev.
-    \item \textbf{Continuous Benchmarking \& Evals:} Build automated latency and accuracy regression suites in \code{evals/} to benchmark \code{tev1:0.8b} against emerging edge architectures (e.g., SmolLM, Qwen2.5-0.5B, MobileLLM).
+    \item \textbf{Continuous Benchmarking \& Evals:} Build automated latency, calibration, perturbation-audit~\cite{delaunay2026systemone}, and accuracy regression suites in \code{evals/} to benchmark \code{tev1:0.8b} against emerging edge architectures (e.g., SmolLM, Qwen2.5-0.5B, MobileLLM) and evaluate domain-specific Tev fine-tuning recipes~\cite{elmghari2026jev,together2026tev1}.
 \end{enumerate}
 
 %%% SECTION 7 %%%
@@ -527,7 +527,7 @@ The combination of the 4-node NVIDIA Jetson edge cluster (\code{node900}--\code{
 }
 
 %%% REFERENCES (BibTeX per n0ctilucent/latex-tips convention) %%%
-{\footnotesize\raggedright
+{\footnotesize\raggedright\interlinepenalty=10000
 \bibliographystyle{plain}
 \bibliography{mybib}
 }

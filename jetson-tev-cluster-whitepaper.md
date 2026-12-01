@@ -75,7 +75,7 @@ The Jetson cluster consists of four dedicated edge compute nodes (`node900`, `no
 
 ## 3. The Tev Model Family & Jev Protocol
 
-The core intelligence powering the edge tier is the **Tev model family** (primarily `tev1:0.8b`), engineered specifically for fast, deterministic heuristic classification rather than conversational prose generation [1].
+The core intelligence powering the edge tier is the **Tev model family** (primarily `tev1:0.8b`), an open-weight, Jev-inspired decision model family engineered specifically for fast, deterministic heuristic classification rather than conversational prose generation [1, 3, 4].
 
 ### 3.1 Model Characteristics
 - **Parameter Footprint:** ~800 Million parameters (quantized Q4_K_M / Q8_0), requiring ~500 MB to 1.2 GB of unified RAM.
@@ -186,7 +186,7 @@ Deploying Tev models to dedicated on-premise edge silicon provides fundamental a
 ### 6.2 Architectural Roadmap
 1. **Dual Orin NX 64 GB Upgrade:** Complete the hardware rebuild of `node902` and secondary Orin units with 32 GB modules, establishing a unified 64 GB edge inference pool.
 2. **Native OpenClaw Integration:** Wire `agents.defaults.decisionModel` in `openclaw.json` directly to the Jetson cluster endpoints (building on community Ollama Decision plugin patterns [1]), enabling autonomous agents to natively offload all tool-approval and routing checks to Tev.
-3. **Continuous Benchmarking & Evals:** Build automated latency and accuracy regression suites in `evals/` to benchmark `tev1:0.8b` against emerging edge architectures (e.g., SmolLM, Qwen2.5-0.5B, MobileLLM).
+3. **Continuous Benchmarking & Evals:** Build automated latency, calibration, perturbation-audit [2], and accuracy regression suites in `evals/` to benchmark `tev1:0.8b` against emerging edge architectures (e.g., SmolLM, Qwen2.5-0.5B, MobileLLM) and evaluate domain-specific Tev fine-tuning recipes [3, 4].
 
 ---
 
@@ -207,4 +207,9 @@ The combination of the 4-node NVIDIA Jetson edge cluster (`node900`–`node903`)
 
 ## References
 
-1. Ruslan Atnagulov. *Local Classification in OpenClaw with Ollama and Tev1*. DEV Community, October 11, 2026. Available at: <https://dev.to/metaguru/local-classification-in-openclaw-with-ollama-and-tev1-g6n> (accessed November 30, 2026). See [`mybib.bib`](mybib.bib).
+1. Ruslan Atnagulov. *Local Classification in OpenClaw with Ollama and Tev1*. DEV Community, October 11, 2026. Available at: <https://dev.to/metaguru/local-classification-in-openclaw-with-ollama-and-tev1-g6n> (accessed November 30, 2026).
+2. Julien Delaunay. *Can the Confidence and Decisions of System 1 Models Be Trusted? An Explainability and Perturbation Audit of Jev-Style Decision Models*. arXiv preprint `arXiv:2611.12521v1` [cs.LG, cs.CL], November 9, 2026. Available at: <https://arxiv.org/html/2611.12521v1> (accessed November 30, 2026).
+3. Hassan El Mghari. *How to Train Your Own Jev for $17*. Together AI Blog, September 23, 2026. Available at: <https://www.together.ai/blog/how-to-train-your-own-jev> (accessed November 30, 2026).
+4. Together AI. *Tev1: Open-Weight, Jev-Inspired Decision Model, Training Data Recipe, and Code*. GitHub repository (MIT License), September 2026. Available at: <https://github.com/togethercomputer/tev1> (accessed November 30, 2026).
+
+Full BibTeX database: [`mybib.bib`](mybib.bib).
