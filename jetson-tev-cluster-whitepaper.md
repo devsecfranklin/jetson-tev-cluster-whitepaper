@@ -160,7 +160,7 @@ A production demonstration of the Jetson/Tev pipeline is the automated document 
 Autonomous agents frequently require confirmation before dispatching disruptive bash commands, deleting files, or pushing network changes. Routing safety rubrics through Tev allows the system to evaluate:
 - *Is this command destructive to permanent storage?*
 - *Does this action cross environmental trust boundaries?*
-Tev provides an instantaneous policy check before yielding execution to the agent loop.
+Tev provides an instantaneous policy check before yielding execution to the agent loop, analogous to test-time action verification for generative policies [5].
 
 ### 4.3 Memory Compaction & Candidate Promotion
 During agent "dreaming" and memory flush cycles, hundreds of raw interaction traces are evaluated. Tev acts as an automated filter, ranking interaction candidates by durability value before promoting high-signal facts into long-term `MEMORY.md` registers.
@@ -211,5 +211,6 @@ The combination of the 4-node NVIDIA Jetson edge cluster (`node900`–`node903`)
 2. Julien Delaunay. *Can the Confidence and Decisions of System 1 Models Be Trusted? An Explainability and Perturbation Audit of Jev-Style Decision Models*. arXiv preprint `arXiv:2611.12521v1` [cs.LG, cs.CL], November 9, 2026. Available at: <https://arxiv.org/html/2611.12521v1> (accessed November 30, 2026).
 3. Hassan El Mghari. *How to Train Your Own Jev for $17*. Together AI Blog, September 23, 2026. Available at: <https://www.together.ai/blog/how-to-train-your-own-jev> (accessed November 30, 2026).
 4. Together AI. *Tev1: Open-Weight, Jev-Inspired Decision Model, Training Data Recipe, and Code*. GitHub repository (MIT License), September 2026. Available at: <https://github.com/togethercomputer/tev1> (accessed November 30, 2026).
+5. Haoxuan Wang, Wayne Wu, Yan Yan, and Bolei Zhou. *Looking Back to Move Forward: Temporal Verification for Generative Robot Policies*. arXiv preprint `arXiv:2609.39038v1` [cs.RO], September 30, 2026. Available at: <https://arxiv.org/html/2609.39038v1> (accessed November 30, 2026).
 
 Full BibTeX database: [`mybib.bib`](mybib.bib).
