@@ -75,7 +75,7 @@ The Jetson cluster consists of four dedicated edge compute nodes (`node900`, `no
 
 ## 3. The Tev Model Family & Jev Protocol
 
-The core intelligence powering the edge tier is the **Tev model family** (primarily `tev1:0.8b`), engineered specifically for fast, deterministic heuristic classification rather than conversational prose generation.
+The core intelligence powering the edge tier is the **Tev model family** (primarily `tev1:0.8b`), engineered specifically for fast, deterministic heuristic classification rather than conversational prose generation [1].
 
 ### 3.1 Model Characteristics
 - **Parameter Footprint:** ~800 Million parameters (quantized Q4_K_M / Q8_0), requiring ~500 MB to 1.2 GB of unified RAM.
@@ -185,7 +185,7 @@ Deploying Tev models to dedicated on-premise edge silicon provides fundamental a
 
 ### 6.2 Architectural Roadmap
 1. **Dual Orin NX 64 GB Upgrade:** Complete the hardware rebuild of `node902` and secondary Orin units with 32 GB modules, establishing a unified 64 GB edge inference pool.
-2. **Native OpenClaw Integration:** Wire `agents.defaults.decisionModel` in `openclaw.json` directly to the Jetson cluster endpoints, enabling autonomous agents to natively offload all tool-approval and routing checks to Tev.
+2. **Native OpenClaw Integration:** Wire `agents.defaults.decisionModel` in `openclaw.json` directly to the Jetson cluster endpoints (building on community Ollama Decision plugin patterns [1]), enabling autonomous agents to natively offload all tool-approval and routing checks to Tev.
 3. **Continuous Benchmarking & Evals:** Build automated latency and accuracy regression suites in `evals/` to benchmark `tev1:0.8b` against emerging edge architectures (e.g., SmolLM, Qwen2.5-0.5B, MobileLLM).
 
 ---
@@ -202,3 +202,9 @@ The combination of the 4-node NVIDIA Jetson edge cluster (`node900`–`node903`)
 - **Funding Status & Federal Grant Compliance:** The baseline architecture, hardware deployment (`chonk` and `node900`–`node903`), and empirical design documented in this working draft were **independently self-funded** on private on-premises laboratory equipment; **no direct federal grant funds were expended** in the production of this draft. This research informs ongoing federal and institutional sponsored-project proposals routed through the **University of Colorado Denver Office of Grants and Contracts (OGC)** and **Research Development Office (RDO)** (including National Science Foundation Secure and Trustworthy Cyberspace [NSF SaTC] and cloud research credit programs). In accordance with **2 CFR Part 200** and **NSF Proposal & Award Policies & Procedures Guide (PAPPG)** requirements, any subsequent phases, derivative publications, or benchmark evaluations supported by federal awards or shared federally subsidized HPC infrastructure (such as the University of Colorado Research Computing Alpine cluster, jointly funded by CU Boulder, CU Anschutz, CSU, and NSF Award `#2201538`) will explicitly cite all applicable federal award numbers.
 - **Federal Disclaimer:** Any opinions, findings, and conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the University of Colorado Denver, the National Science Foundation, or any other funding agency.
 - **Conflict of Interest (COI) Disclosure:** The Principal Investigator maintains current institutional Conflict of Interest disclosures through the University of Colorado electronic Research Administration (`era.cu.edu`) system and completed CU Denver OGC sponsored-projects compliance training. This work is independent academic and laboratory research distinct from commercial employment affiliations.
+
+---
+
+## References
+
+1. Ruslan Atnagulov. *Local Classification in OpenClaw with Ollama and Tev1*. DEV Community, October 11, 2026. Available at: <https://dev.to/metaguru/local-classification-in-openclaw-with-ollama-and-tev1-g6n> (accessed November 30, 2026). See [`mybib.bib`](mybib.bib).

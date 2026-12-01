@@ -5,7 +5,8 @@ This repository houses the architectural documentation, LaTeX source, and compil
 ## Documents
 
 - [**`jetson-tev-cluster-whitepaper.md`**](jetson-tev-cluster-whitepaper.md) — Markdown source for the technical white paper covering cluster topology (`chonk` + `node900`–`node903`), the Jev `/v1/systemone` protocol, operational workloads (e.g. `find_bills_tev.py`), security boundaries, roadmap, and federal grant funding disclosure.
-- [**`jetson-tev-cluster-whitepaper.tex`**](jetson-tev-cluster-whitepaper.tex) — Two-column LaTeX research white paper source (with `DRAFT` watermark, TikZ topology diagram, `booktabs` hardware table, CU Denver affiliation, and federal compliance funding disclosure).
+- [**`jetson-tev-cluster-whitepaper.tex`**](jetson-tev-cluster-whitepaper.tex) — Two-column LaTeX research white paper source (with `DRAFT` watermark, TikZ topology diagram, `booktabs` hardware table, CU Denver affiliation, federal compliance funding disclosure, and BibTeX references).
+- [**`mybib.bib`**](mybib.bib) — BibTeX bibliography database (`\bibliographystyle{plain}` per [`n0ctilucent/latex-tips`](https://github.com/n0ctilucent/latex-tips) conventions).
 - [**`jetson-tev-cluster-whitepaper.pdf`**](jetson-tev-cluster-whitepaper.pdf) — Compiled PDF white paper (`latexmk -pdf jetson-tev-cluster-whitepaper.tex`).
 - [**`EXPERIMENTS-AND-USE-CASES.md`**](EXPERIMENTS-AND-USE-CASES.md) — Experimental roadmap and lab use cases, including the flagship WITH vs. WITHOUT Tev callout-deflection study (OpenClaw, Vertex AI, Gemini, OpenRouter), scaling/VRAM/energy benchmarks, and AI security evaluations.
 
