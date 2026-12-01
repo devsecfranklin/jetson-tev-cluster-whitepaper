@@ -7,8 +7,29 @@ This repository houses the architectural documentation, LaTeX source, and compil
 - [**`jetson-tev-cluster-whitepaper.md`**](jetson-tev-cluster-whitepaper.md) — Markdown source for the technical white paper covering cluster topology (`chonk` + `node900`–`node903`), the Jev `/v1/systemone` protocol, operational workloads (e.g. `find_bills_tev.py`), security boundaries, roadmap, and federal grant funding disclosure.
 - [**`jetson-tev-cluster-whitepaper.tex`**](jetson-tev-cluster-whitepaper.tex) — Two-column LaTeX research white paper source (with `DRAFT` watermark, TikZ topology diagram, `booktabs` hardware table, CU Denver affiliation, federal compliance funding disclosure, and BibTeX references).
 - [**`mybib.bib`**](mybib.bib) — BibTeX bibliography database (`\bibliographystyle{plain}` per [`n0ctilucent/latex-tips`](https://github.com/n0ctilucent/latex-tips) conventions).
-- [**`jetson-tev-cluster-whitepaper.pdf`**](jetson-tev-cluster-whitepaper.pdf) — Compiled PDF white paper (`latexmk -pdf jetson-tev-cluster-whitepaper.tex`).
-- [**`EXPERIMENTS-AND-USE-CASES.md`**](EXPERIMENTS-AND-USE-CASES.md) — Experimental roadmap and lab use cases, including the flagship WITH vs. WITHOUT Tev callout-deflection study (OpenClaw, Vertex AI, Gemini, OpenRouter), scaling/VRAM/energy benchmarks, and AI security evaluations.
+- [**`jetson-tev-cluster-whitepaper.pdf`**](jetson-tev-cluster-whitepaper.pdf) — Compiled PDF white paper (`./bootstrap.sh && make`).
+- [**`EXPERIMENTS-AND-USE-CASES.md`**](EXPERIMENTS-AND-USE-CASES.md) — Experimental roadmap and lab use cases, including the flagship WITH vs. WITHOUT Tev callout-deflection study (OpenClaw, Vertex AI, Gemini, OpenRouter), timing/TCO economics, Hardware Viability Frontier, and AI security evaluations.
+- [**`configure.ac`**](configure.ac) / [**`Makefile.am`**](Makefile.am) / [**`bootstrap.sh`**](bootstrap.sh) — Lightweight GNU Autotools build system (modeled on `template-latex` and [`n0ctilucent/latex-tips`](https://github.com/n0ctilucent/latex-tips)) checking LaTeX toolchain dependencies (`aclocal/latex-m4/`) and driving `latexmk` + visual QA targets.
+
+## Building the White Paper (Autotools)
+
+```bash
+# 1. Generate configure and Makefile (checks pdflatex, bibtex, amsmath, fontenc, latexmk, pdftoppm)
+./bootstrap.sh
+
+# 2. Build jetson-tev-cluster-whitepaper.pdf (zero --shell-escape multi-pass latexmk)
+make
+
+# 3. Inspect log for warnings or box overflows
+make check-log
+
+# 4. Render 150 DPI PNGs into build/preview/ for visual layout QA
+make preview
+
+# 5. Clean auxiliary files (keeps PDF) or full clean (removes PDF too)
+make clean-aux    # or: make clean
+make mrproper
+```
 
 ## Quick Reference
 

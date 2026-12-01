@@ -24,6 +24,18 @@
 _minted*/
 build/
 
+# Autotools generated artifacts
+Makefile
+Makefile.in
+aclocal.m4
+autom4te.cache/
+config/
+config.log
+config.status
+configure
+configure~
+stamp-h1
+
 # OS / editor noise
 .DS_Store
 *~
