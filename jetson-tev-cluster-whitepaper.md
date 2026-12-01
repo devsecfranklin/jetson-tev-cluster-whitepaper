@@ -1,11 +1,12 @@
 # Edge-Accelerated Heuristic Triage: Operating Tev Decision Models on an NVIDIA Jetson Cluster
 
-**Bitsmasher Lab Technical White Paper**  
-**Author:** Bitsmasher Lab Research Engineering & Robot Agents  
-**Target Reviewer:** Franklin Diaz  
+**University of Colorado Denver & Bitsmasher Lab Technical White Paper**  
+**Principal Investigator / Author:** Franklin E. Diaz (Adjunct Faculty, Information Systems, Business School, University of Colorado Denver; Bitsmasher Lab) — ORCID: `0000-0003-4586-8500`  
+**Contact:** `franklin.diaz@ucdenver.edu` / `franklin@bitsmasher.net`  
+**Engineering Contributors:** Bitsmasher Lab Research Engineering & OpenClaw Agent Systems  
 **Date:** November 30, 2026  
-**Status:** Working Draft (v1.0-rough)  
-**Location:** `/mnt/snowy/home/franklin/Documents/research/projects/tev/`  
+**Status:** Working Draft (v1.1-draft)  
+**Repository:** `https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper`  
 
 ---
 
@@ -26,40 +27,49 @@ This white paper documents the hardware topology, communication protocols, opera
 
 ## 2. Cluster Topology & Physical Infrastructure
 
-The Jetson cluster operates as an isolated, high-reliability edge compute fabric residing on the lab's dedicated management subnet (`10.10.12.0/24`).
+The Jetson cluster consists of four dedicated edge compute nodes (`node900`, `node901`, `node902`, and `node903`) residing on the lab's isolated management subnet (`10.10.12.0/24`). These four nodes operate directly in conjunction with the **OpenClaw orchestration instance** running on the primary workstation host **`chonk`** (`10.10.8.60`), which manages System 2 deliberation, local storage exports, and stateless request routing to the edge tier.
 
 ```
-                              [ Lab Subnet: 10.10.12.0/24 ]
-                                            │
-               ┌────────────────────────────┼───────────────────────────┐
-               │                            │                           │
-      ┌────────┴────────┐          ┌────────┴────────┐         ┌────────┴────────┐
-      │  node900 / 901  │          │  node902 / 903  │         │     node374     │
-      │ Jetson Orin NX  │          │ Jetson / Tegra  │         │ Jetson Orin AGX │
-      │   (10.10.12.90) │          │  (10.10.12.92)  │         │  (ClusterFS NFS)│
-      │   (10.10.12.91) │          │  (10.10.12.93)  │         └────────┬────────┘
-      └────────┬────────┘          └────────┬────────┘                  │
-               │                            │                           │
-               └──────────────┬─────────────┘                           │
-                              ▼                                         ▼
-                     Ollama Edge Endpoints                       ClusterFS Storage
-                    (:11434/v1/systemone)                     (/mnt/clusterfs/backups)
+                  ┌──────────────────────────────────────────────┐
+                  │               chonk (10.10.8.60)             │
+                  │  OpenClaw Orchestrator & System 2 Host       │
+                  │  Radeon RX 9070 XT (16 GB) | Local Storage   │
+                  └──────────────────────┬───────────────────────┘
+                                         │  Stateless HTTP Round-Robin
+                                         │  (POST :11434/v1/systemone)
+                                         ▼
+                          [ Edge Subnet: 10.10.12.0/24 ]
+                                         │
+          ┌──────────────────┬───────────┴──────────┬──────────────────┐
+          │                  │                      │                  │
+          ▼                  ▼                      ▼                  ▼
+ ┌─────────────────┐ ┌─────────────────┐  ┌─────────────────┐ ┌─────────────────┐
+ │     node900     │ │     node901     │  │     node902     │ │     node903     │
+ │  jetson-node01  │ │  jetson-node02  │  │  jetson-node03  │ │  jetson-node04  │
+ │ Jetson Orin NX  │ │ Jetson Orin NX  │  │ Jetson Orin NX  │ │  NVIDIA Tegra   │
+ │  10.10.12.90    │ │  10.10.12.91    │  │  10.10.12.92    │ │  10.10.12.93    │
+ └────────┬────────┘ └────────┬────────┘  └────────┬────────┘ └────────┬────────┘
+          └───────────────────┴──────────┬─────────┴───────────────────┘
+                                         ▼
+                           Ollama Edge Inference Pool
+                            (:11434/v1/systemone)
 ```
 
 ### 2.1 Hardware Specifications
 
 | Node Identifier | Hardware Platform | Compute & Memory Architecture | Primary Role |
 | :--- | :--- | :--- | :--- |
+| **`chonk` (`10.10.8.60`)** | Primary Developer Workstation | 16 GB AMD Radeon RX 9070 XT GPU, local NVMe & NFS storage exports | OpenClaw orchestrator, System 2 generative reasoning, and edge client router |
 | **jetson-node01 (`node900`)** | NVIDIA Jetson Orin NX | 16 GB unified LPDDR5, Ampere GPU, 8-core ARMv8.2 | Primary System 1 inference worker (`10.10.12.90:11434`) |
 | **jetson-node02 (`node901`)** | NVIDIA Jetson Orin NX | 16 GB unified LPDDR5, Ampere GPU, 8-core ARMv8.2 | Secondary System 1 inference worker (`10.10.12.91:11434`) |
 | **jetson-node03 (`node902`)** | NVIDIA Jetson Orin NX | 16 GB (Upgrading to 32 GB), Ampere GPU | Inference worker & telemetry collector (`10.10.12.92:11434`) |
-| **jetson-node04 (`node903`)** | NVIDIA Tegra SoC | aarch64, Ubuntu 18.04 LTS (kernel 4.9.337-tegra) | Edge application runtime & auxiliary decisioning (`10.10.12.93:11434`) |
-| **node374** | NVIDIA Jetson Orin AGX | 32 GB unified LPDDR5, 275 TOPS AI compute | ClusterFS NFSv4.3 storage head & persistent state manager |
+| **jetson-node04 (`node903`)** | NVIDIA Tegra SoC | aarch64, Ubuntu 18.04 LTS (kernel 4.9.337-tegra), 60 GB eMMC | Edge application runtime & auxiliary decisioning (`10.10.12.93:11434`) |
 
-### 2.2 Storage & Network Integration
-- **ClusterFS Mounts:** Shared state, model checkpoints, and disaster recovery images are synchronized over NFSv4.3 via `node374:/mnt/data/backups` mounted to `/mnt/clusterfs` with optimized transfer buffers (`rsize/wsize=131072`).
+### 2.2 OpenClaw Integration, Storage & Network Fabric
+- **OpenClaw <-> Jetson Orchestration:** The OpenClaw runtime on `chonk` (`10.10.8.60`) acts as the control plane and System 2 execution host, dispatching high-frequency triage and gating queries to the 4-node Jetson pool (`node900`–`node903`) over the local lab network without contending for `chonk`'s 16 GB desktop VRAM.
+- **Workstation-Backed Storage:** Model artifacts, evaluation traces, and lab backups are hosted on `chonk`'s local storage volumes (exported to lab subnets via NFS as needed), keeping the four Jetson edge nodes lightweight and stateless.
 - **Thermal & Power Envelope:** Each Orin NX module draws between 10W and 15W under active inference load, allowing 24/7 continuous triage operations at a fraction of desktop idle power.
-- **Node Redundancy:** Edge inference endpoints expose standard HTTP sockets on port `11434`, enabling client-side stateless round-robin load distribution and automatic node failover.
+- **Node Redundancy:** All four edge inference endpoints (`node900`–`node903`) expose standard HTTP sockets on port `11434`, enabling client-side stateless round-robin load distribution and automatic failover when an individual node is offline or under maintenance.
 
 ---
 
@@ -182,4 +192,13 @@ Deploying Tev models to dedicated on-premise edge silicon provides fundamental a
 
 ## 7. Conclusion
 
-The combination of the NVIDIA Jetson edge cluster and Tev decision models provides Bitsmasher Lab with a robust, energy-efficient, and air-gapped heuristic reflex layer. By offloading high-velocity classification from desktop GPUs to distributed edge nodes, the lab achieves sub-second agent responsiveness while preserving workstation resources and absolute data privacy.
+The combination of the 4-node NVIDIA Jetson edge cluster (`node900`–`node903`), Tev decision models, and the OpenClaw orchestration host on `chonk` provides Bitsmasher Lab and CU Denver AI security research initiatives with a robust, energy-efficient, and air-gapped heuristic reflex layer. By offloading high-velocity classification from desktop GPUs to distributed edge nodes, the architecture achieves sub-second agent responsiveness while preserving workstation resources and strict data privacy.
+
+---
+
+## 8. Funding Disclosure, Institutional Affiliation & Compliance Statement
+
+- **Institutional Affiliation:** This research is conducted by Principal Investigator **Franklin E. Diaz**, Adjunct Faculty in Information Systems, Business School, **University of Colorado Denver** (Office: BUS 6204; ORCID: `0000-0003-4586-8500`), in collaboration with **Bitsmasher Lab**.
+- **Funding Status & Federal Grant Compliance:** The baseline architecture, hardware deployment (`chonk` and `node900`–`node903`), and empirical design documented in this working draft were **independently self-funded** on private on-premises laboratory equipment; **no direct federal grant funds were expended** in the production of this draft. This research informs ongoing federal and institutional sponsored-project proposals routed through the **University of Colorado Denver Office of Grants and Contracts (OGC)** and **Research Development Office (RDO)** (including National Science Foundation Secure and Trustworthy Cyberspace [NSF SaTC] and cloud research credit programs). In accordance with **2 CFR Part 200** and **NSF Proposal & Award Policies & Procedures Guide (PAPPG)** requirements, any subsequent phases, derivative publications, or benchmark evaluations supported by federal awards or shared federally subsidized HPC infrastructure (such as the University of Colorado Research Computing Alpine cluster, jointly funded by CU Boulder, CU Anschutz, CSU, and NSF Award `#2201538`) will explicitly cite all applicable federal award numbers.
+- **Federal Disclaimer:** Any opinions, findings, and conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the University of Colorado Denver, the National Science Foundation, or any other funding agency.
+- **Conflict of Interest (COI) Disclosure:** The Principal Investigator maintains current institutional Conflict of Interest disclosures through the University of Colorado electronic Research Administration (`era.cu.edu`) system and completed CU Denver OGC sponsored-projects compliance training. This work is independent academic and laboratory research distinct from commercial employment affiliations.

@@ -7,14 +7,14 @@
 
 %%% PAGE GEOMETRY %%%
 \usepackage[
-    top=0.85in,
-    bottom=0.85in,
+    top=0.80in,
+    bottom=0.80in,
     left=0.72in,
     right=0.72in,
     columnsep=0.25in,
     headheight=19pt,
-    headsep=14pt,
-    footskip=24pt
+    headsep=12pt,
+    footskip=22pt
 ]{geometry}
 \raggedbottom
 
@@ -136,10 +136,10 @@
 \pagestyle{fancy}
 \fancyhf{}
 \lhead{\footnotesize\color{medgray}Edge-Accelerated Heuristic Triage: Tev on NVIDIA Jetson}
-\rhead{\footnotesize\color{medgray}Bitsmasher Lab Technical White Paper}
+\rhead{\footnotesize\color{medgray}CU Denver \& Bitsmasher Lab Technical White Paper}
 \lfoot{\footnotesize\color{medgray}November 30, 2026}
 \cfoot{\footnotesize\color{medgray}\thepage}
-\rfoot{\footnotesize\color{medgray}Working Draft (v1.0-rough)}
+\rfoot{\footnotesize\color{medgray}Working Draft (v1.1-draft)}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{lightgray}\leaders\hrule height \headrulewidth\hfill}}
@@ -149,7 +149,7 @@
     \fancyhf{}
     \lfoot{\footnotesize\color{medgray}November 30, 2026}
     \cfoot{\footnotesize\color{medgray}\thepage}
-    \rfoot{\footnotesize\color{medgray}Working Draft (v1.0-rough)}
+    \rfoot{\footnotesize\color{medgray}Working Draft (v1.1-draft)}
     \renewcommand{\headrulewidth}{0pt}
     \renewcommand{\footrulewidth}{0.4pt}
     \renewcommand{\footrule}{\hbox to\headwidth{\color{lightgray}\leaders\hrule height \footrulewidth\hfill}}
@@ -164,9 +164,9 @@
     citecolor=blue,
     linkcolor=darkblue,
     pdftitle={Edge-Accelerated Heuristic Triage: Operating Tev Decision Models on an NVIDIA Jetson Cluster},
-    pdfauthor={Bitsmasher Lab Research Engineering and Robot Agents},
-    pdfsubject={Bitsmasher Lab Technical White Paper},
-    pdfkeywords={Edge AI, NVIDIA Jetson, Tev Decision Models, Jev Protocol, System 1, Multi-Agent Systems}
+    pdfauthor={Franklin E. Diaz, University of Colorado Denver and Bitsmasher Lab},
+    pdfsubject={University of Colorado Denver and Bitsmasher Lab Technical White Paper},
+    pdfkeywords={Edge AI, NVIDIA Jetson, Tev Decision Models, Jev Protocol, System 1, OpenClaw, Multi-Agent Systems}
 }
 
 %%% DOCUMENT METADATA MACROS %%%
@@ -184,24 +184,25 @@
 \twocolumn[{
 \begin{@twocolumnfalse}
     \begin{center}
-        {\normalsize\scshape\color{darkblue} Bitsmasher Lab Technical White Paper}\\[6pt]
-        {\LARGE\bfseries \papertitle\par}\vspace{10pt}
-        {\normalsize\bfseries Bitsmasher Lab Research Engineering \& Robot Agents}\\[3pt]
-        {\small\color{medgray} Target Reviewer: Franklin Diaz \quad $\cdot$ \quad Date: November 30, 2026 \quad $\cdot$ \quad Status: Working Draft (v1.0-rough)}\\[2pt]
-        {\footnotesize\color{medgray}\nolinkurl{/mnt/snowy/home/franklin/Documents/research/projects/tev/}}
+        {\normalsize\scshape\color{darkblue} University of Colorado Denver \& Bitsmasher Lab Technical White Paper}\\[6pt]
+        {\LARGE\bfseries \papertitle\par}\vspace{9pt}
+        {\normalsize\bfseries Franklin E. Diaz\textsuperscript{1,2} \,and\, Bitsmasher Lab Research Engineering \& OpenClaw Agent Systems\textsuperscript{2}}\\[4pt]
+        {\small \textsuperscript{1}Business School, Information Systems, University of Colorado Denver (Office: BUS 6204) \quad $\cdot$ \quad \textsuperscript{2}Bitsmasher Lab}\\[2pt]
+        {\footnotesize\color{medgray} Principal Investigator: \href{mailto:franklin.diaz@ucdenver.edu}{franklin.diaz@ucdenver.edu} \,|\, \href{mailto:franklin@bitsmasher.net}{franklin@bitsmasher.net} \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0000-0003-4586-8500}{0000-0003-4586-8500}}\\[2pt]
+        {\footnotesize\color{medgray} Date: November 30, 2026 \quad $\cdot$ \quad Status: Working Draft (v1.1-draft) \quad $\cdot$ \quad \href{https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper}{github.com/n0ctilucent/jetson-tev-cluster-whitepaper}}
     \end{center}
     \vspace{4pt}
     \noindent\color{darkblue}\rule{\linewidth}{0.8pt}\color{black}
     \vspace{4pt}
     \begin{quote}
         \small
-        \noindent\textbf{\color{darkblue}Abstract---}High-frequency triage in local autonomous multi-agent environments creates severe VRAM contention, inference latency, and thermal overhead when routed through primary generative large language models ($14\text{B}+$ parameters). This white paper details Bitsmasher Lab's deployment of a dedicated NVIDIA Jetson edge cluster operating specialized Tev decision models (\code{tev1:0.8b}) via the Jev \cpath{/v1/systemone} protocol. By establishing a Dual-Tier Cognitive Architecture separating sub-$100\,\text{ms}$, sub-$15\,\text{W}$ edge heuristic reflexes (System~1) from heavyweight workstation deliberation (System~2), the subsystem eliminates desktop GPU memory fragmentation, enforces deterministic typed outputs, and preserves air-gapped data privacy across the lab perimeter.
+        \noindent\textbf{\color{darkblue}Abstract---}High-frequency triage in local autonomous multi-agent environments creates severe VRAM contention, inference latency, and thermal overhead when routed through primary generative large language models ($14\text{B}+$ parameters). This white paper details the deployment of a 4-node NVIDIA Jetson edge cluster (\code{node900}--\code{node903}) operating specialized Tev decision models (\code{tev1:0.8b}) via the Jev \cpath{/v1/systemone} protocol in conjunction with an OpenClaw orchestration instance on the \code{chonk} workstation host. By establishing a Dual-Tier Cognitive Architecture separating sub-$100\,\text{ms}$, sub-$15\,\text{W}$ edge heuristic reflexes (System~1) from heavyweight workstation deliberation (System~2), the subsystem eliminates desktop GPU memory fragmentation, enforces deterministic typed outputs, and preserves air-gapped data privacy across the lab perimeter.
         \par\vspace{4pt}
-        \noindent\textbf{\color{darkblue}Keywords:} Edge AI, NVIDIA Jetson, Tev Decision Models, Jev Protocol, Dual-Tier Cognitive Architecture, Multi-Agent Triage.
+        \noindent\textbf{\color{darkblue}Keywords:} Edge AI, NVIDIA Jetson, Tev Decision Models, Jev Protocol, OpenClaw, Dual-Tier Cognitive Architecture, Multi-Agent Triage.
     \end{quote}
     \vspace{2pt}
     \noindent\color{lightgray}\rule{\linewidth}{0.5pt}\color{black}
-    \vspace{10pt}
+    \vspace{8pt}
 \end{@twocolumnfalse}
 }]
 \thispagestyle{firstpage}
@@ -228,95 +229,104 @@ This white paper documents the hardware topology, communication protocols, opera
 %%% SECTION 2 %%%
 \section{Cluster Topology \& Physical Infrastructure}
 
-The Jetson cluster operates as an isolated, high-reliability edge compute fabric residing on the lab's dedicated management subnet (\code{10.10.12.0/24}). Figure~\ref{fig:topology} illustrates the logical and physical connectivity across inference workers and shared storage, while Table~\ref{tab:hardware} summarizes per-node hardware specifications.
+The Jetson cluster consists of four dedicated edge compute nodes (\code{node900}, \code{node901}, \code{node902}, and \code{node903}) residing on the lab's isolated management subnet (\code{10.10.12.0/24}). These four nodes operate directly in conjunction with the \textbf{OpenClaw orchestration instance} running on the primary workstation host \textbf{\code{chonk}} (\code{10.10.8.60}), which manages System~2 deliberation, local storage exports, and stateless request routing to the edge tier. Figure~\ref{fig:topology} illustrates the logical and physical connectivity between \code{chonk} and the 4-node Jetson pool, while Table~\ref{tab:hardware} summarizes per-host hardware specifications.
 
 %%% FULL-WIDTH FIGURE 1: TOPOLOGY DIAGRAM %%%
 \begin{figure*}[t]
     \centering
     \begin{tikzpicture}[
-        node distance=0.85cm and 1.1cm,
+        node distance=0.75cm and 0.45cm,
+        host/.style={
+            rectangle, rounded corners=3pt, draw=codegreen!85!black, fill=codegreen!9,
+            thick, minimum width=9.6cm, minimum height=1.25cm,
+            font=\footnotesize, align=center
+        },
         subnet/.style={
-            rectangle, rounded corners=3pt, draw=darkblue, fill=myblue!14,
-            thick, minimum width=6.2cm, minimum height=0.72cm,
-            font=\small\bfseries\color{darkblue}, align=center
+            rectangle, rounded corners=2pt, draw=darkblue, fill=myblue!14,
+            thick, minimum width=5.6cm, minimum height=0.58cm,
+            font=\footnotesize\bfseries\color{darkblue}, align=center
         },
         compute/.style={
             rectangle, rounded corners=3pt, draw=darkblue!85, fill=whitesmoke,
-            thick, minimum width=4.3cm, minimum height=1.65cm,
-            font=\footnotesize, align=center
-        },
-        storage/.style={
-            rectangle, rounded corners=3pt, draw=codegreen!85!black, fill=codegreen!7,
-            thick, minimum width=4.3cm, minimum height=1.65cm,
-            font=\footnotesize, align=center
+            thick, minimum width=3.55cm, minimum height=1.55cm,
+            font=\scriptsize, align=center
         },
         endpoint/.style={
             rectangle, rounded corners=3pt, draw=mygrey!90!black, fill=myblue!8,
-            thick, minimum width=5.4cm, minimum height=0.95cm,
+            thick, minimum width=7.8cm, minimum height=0.82cm,
             font=\footnotesize, align=center
         },
-        mount/.style={
-            rectangle, rounded corners=3pt, draw=codegreen!85!black, fill=codegreen!12,
-            thick, minimum width=4.3cm, minimum height=0.95cm,
-            font=\footnotesize, align=center
-        },
-        link/.style={-{Stealth[length=2.4mm]}, thick, color=darkblue!85},
-        slink/.style={-{Stealth[length=2.4mm]}, thick, color=codegreen!80!black}
+        link/.style={-{Stealth[length=2.3mm]}, thick, color=darkblue!85},
+        clink/.style={-{Stealth[length=2.3mm]}, thick, color=codegreen!80!black}
     ]
-        % Top Subnet
-        \node[subnet] (subnet) {Lab Management Subnet: \texttt{10.10.12.0/24}};
-
-        % Middle Row: Cluster Nodes
-        \node[compute, below=0.95cm of subnet] (n23) {%
-            \textbf{\texttt{node902} / \texttt{node903}}\\
-            Jetson Orin NX / Tegra SoC\\
-            \texttt{10.10.12.92} \,|\, \texttt{10.10.12.93}
+        % Top: OpenClaw Host chonk
+        \node[host] (chonk) {%
+            {\small\bfseries \texttt{chonk} (\texttt{10.10.8.60}) --- OpenClaw Orchestrator \& System~2 Host}\\
+            AMD Radeon RX 9070 XT ($16\,\text{GB}$ VRAM) \,|\, Primary Generative Models \& Local Storage Exports
         };
-        \node[compute, left=0.85cm of n23] (n01) {%
-            \textbf{\texttt{node900} / \texttt{node901}}\\
+
+        % Subnet Banner
+        \node[subnet, below=0.78cm of chonk] (subnet) {Edge Management Subnet: \texttt{10.10.12.0/24}};
+
+        % Middle Row: 4 Jetson Nodes (node900 - node903)
+        \node[compute, below=0.85cm of subnet, xshift=-5.85cm] (n900) {%
+            \textbf{\texttt{node900}} (\texttt{jetson-node01})\\
             NVIDIA Jetson Orin NX\\
-            \texttt{10.10.12.90} \,|\, \texttt{10.10.12.91}
+            $16\,\text{GB}$ LPDDR5\\
+            \texttt{10.10.12.90:11434}
         };
-        \node[storage, right=0.85cm of n23] (n374) {%
-            \textbf{\texttt{node374}}\\
-            NVIDIA Jetson Orin AGX\\
-            ClusterFS NFSv4.3 Head
+        \node[compute, right=0.35cm of n900] (n901) {%
+            \textbf{\texttt{node901}} (\texttt{jetson-node02})\\
+            NVIDIA Jetson Orin NX\\
+            $16\,\text{GB}$ LPDDR5\\
+            \texttt{10.10.12.91:11434}
+        };
+        \node[compute, right=0.35cm of n901] (n902) {%
+            \textbf{\texttt{node902}} (\texttt{jetson-node03})\\
+            NVIDIA Jetson Orin NX\\
+            $16\,\text{GB}$ ($\to 32\,\text{GB}$)\\
+            \texttt{10.10.12.92:11434}
+        };
+        \node[compute, right=0.35cm of n902] (n903) {%
+            \textbf{\texttt{node903}} (\texttt{jetson-node04})\\
+            NVIDIA Tegra SoC\\
+            \texttt{aarch64} / $60\,\text{GB}$ eMMC\\
+            \texttt{10.10.12.93:11434}
         };
 
-        % Bottom Row: Exposed Services
-        \coordinate (midinfer) at ($(n01.south)!0.5!(n23.south)$);
-        \node[endpoint, below=0.95cm of midinfer] (ollama) {%
-            \textbf{Ollama Edge Inference Endpoints}\\
-            \texttt{:11434/v1/systemone} \,(Round-Robin Pool)
-        };
-        \node[mount, below=0.95cm of n374] (cfs) {%
-            \textbf{ClusterFS Persistent Storage}\\
-            \texttt{/mnt/clusterfs/backups}
+        % Bottom: Exposed Ollama System 1 Inference Pool
+        \coordinate (midnodes) at ($(n901.south)!0.5!(n902.south)$);
+        \node[endpoint, below=0.85cm of midnodes] (ollama) {%
+            \textbf{Ollama System~1 Edge Inference Pool} (\texttt{tev1:0.8b})\\
+            Stateless Round-Robin HTTP Endpoints: \texttt{POST :11434/v1/systemone}
         };
 
-        % Orthogonal Bus Routing from Subnet
-        \coordinate (bus) at ($(subnet.south) + (0,-0.45)$);
+        % chonk -> subnet
+        \draw[clink] (chonk.south) -- node[right, font=\scriptsize\color{codegreen!70!black}] {\,Stateless HTTP Round-Robin (\texttt{POST /v1/systemone})} (subnet.north);
+
+        % Orthogonal Bus Routing from Subnet to all 4 nodes
+        \coordinate (bus) at ($(subnet.south) + (0,-0.40)$);
         \draw[thick, color=darkblue!85] (subnet.south) -- (bus);
-        \draw[link] (bus) -| (n01.north);
-        \draw[link] (bus) -- (n23.north);
-        \draw[slink] (bus) -| (n374.north);
+        \draw[link] (bus) -| (n900.north);
+        \draw[link] (bus) -| (n901.north);
+        \draw[link] (bus) -| (n902.north);
+        \draw[link] (bus) -| (n903.north);
 
-        % Routing from Inference Nodes to Ollama Pool
-        \coordinate (ibus) at ($(midinfer) + (0,-0.45)$);
-        \draw[thick, color=darkblue!85] (n01.south) |- (ibus) -| (n23.south);
+        % Routing from all 4 nodes to Inference Pool
+        \coordinate (ibus) at ($(midnodes) + (0,-0.40)$);
+        \draw[thick, color=darkblue!85] (n900.south) |- (ibus) -| (n903.south);
+        \draw[thick, color=darkblue!85] (n901.south) |- (ibus);
+        \draw[thick, color=darkblue!85] (n902.south) |- (ibus);
         \draw[link] (ibus) -- (ollama.north);
-
-        % Routing from node374 to ClusterFS Storage
-        \draw[slink] (n374.south) -- (cfs.north);
     \end{tikzpicture}
-    \caption{Physical and logical topology of the Bitsmasher Lab NVIDIA Jetson edge cluster on the isolated \texttt{10.10.12.0/24} management subnet, separating stateless System~1 inference endpoints from ClusterFS NFSv4.3 persistent storage.}
+    \caption{Physical and logical topology pairing the OpenClaw orchestration host \texttt{chonk} (\texttt{10.10.8.60}) with the 4-node NVIDIA Jetson edge cluster (\texttt{node900}--\texttt{node903}) on the isolated \texttt{10.10.12.0/24} management subnet.}
     \label{fig:topology}
 \end{figure*}
 
 %%% FULL-WIDTH TABLE 1: HARDWARE SPECIFICATIONS %%%
 \begin{table*}[t]
     \centering
-    \caption{Hardware Specifications and Operational Roles of the Bitsmasher Lab Jetson Edge Cluster.}
+    \caption{Hardware Specifications and Operational Roles of the OpenClaw Workstation Host and 4-Node Jetson Edge Cluster.}
     \label{tab:hardware}
     \footnotesize
     \renewcommand{\arraystretch}{1.22}
@@ -326,25 +336,26 @@ The Jetson cluster operates as an isolated, high-reliability edge compute fabric
         \rowcolor{myblue!14}
         \textbf{Node Identifier} & \textbf{Hardware Platform} & \textbf{Compute \& Memory Architecture} & \textbf{Primary Role} \\
         \midrule
+        \textbf{\texttt{chonk}} (\texttt{10.10.8.60}) & Primary Developer Workstation & $16\,\text{GB}$ AMD Radeon RX 9070 XT GPU, local NVMe \& NFS storage exports & OpenClaw orchestrator, System~2 generative reasoning, and edge client router \\
         \textbf{jetson-node01} (\texttt{node900}) & NVIDIA Jetson Orin NX & $16\,\text{GB}$ unified LPDDR5, Ampere GPU, 8-core ARMv8.2 & Primary System~1 inference worker (\texttt{10.10.12.90:11434}) \\
         \textbf{jetson-node02} (\texttt{node901}) & NVIDIA Jetson Orin NX & $16\,\text{GB}$ unified LPDDR5, Ampere GPU, 8-core ARMv8.2 & Secondary System~1 inference worker (\texttt{10.10.12.91:11434}) \\
         \textbf{jetson-node03} (\texttt{node902}) & NVIDIA Jetson Orin NX & $16\,\text{GB}$ (Upgrading to $32\,\text{GB}$), Ampere GPU & Inference worker \& telemetry collector (\texttt{10.10.12.92:11434}) \\
-        \textbf{jetson-node04} (\texttt{node903}) & NVIDIA Tegra SoC & \texttt{aarch64}, Ubuntu 18.04 LTS (kernel \texttt{4.9.337-tegra}) & Edge application runtime \& auxiliary decisioning (\texttt{10.10.12.93:11434}) \\
-        \textbf{node374} & NVIDIA Jetson Orin AGX & $32\,\text{GB}$ unified LPDDR5, 275~TOPS AI compute & ClusterFS NFSv4.3 storage head \& persistent state manager \\
+        \textbf{jetson-node04} (\texttt{node903}) & NVIDIA Tegra SoC & \texttt{aarch64}, Ubuntu 18.04 LTS (kernel \texttt{4.9.337-tegra}), $60\,\text{GB}$ eMMC & Edge application runtime \& auxiliary decisioning (\texttt{10.10.12.93:11434}) \\
         \bottomrule
     \end{tabularx}
 \end{table*}
 
 \subsection{Hardware Specifications}
 
-The inference tier comprises three NVIDIA Jetson Orin~NX modules (\code{jetson-node01} through \code{jetson-node03}) paired with a legacy Tegra SoC auxiliary worker (\code{jetson-node04}). Persistent storage and cluster backups are centralized on \code{node374}, an NVIDIA Jetson Orin~AGX providing $32\,\text{GB}$ of unified LPDDR5 memory and 275~TOPS of AI compute (Table~\ref{tab:hardware}).
+The edge inference tier consists strictly of four NVIDIA Jetson nodes: three Jetson Orin~NX modules (\code{node900} through \code{node902}) paired with a Tegra SoC auxiliary worker (\code{node903}). All four edge workers operate in tandem with the OpenClaw orchestration instance running on \code{chonk} (\code{10.10.8.60}), which hosts primary System~2 generative models and workstation storage (Table~\ref{tab:hardware}).
 
-\subsection{Storage \& Network Integration}
+\subsection{OpenClaw Integration, Storage \& Network Fabric}
 
 \begin{itemize}
-    \item \textbf{ClusterFS Mounts:} Shared state, model checkpoints, and disaster recovery images are synchronized over NFSv4.3 via \cpath{node374:/mnt/data/backups} mounted to \cpath{/mnt/clusterfs} with optimized transfer buffers (\cpath{rsize/wsize=131072}).
+    \item \textbf{OpenClaw $\leftrightarrow$ Jetson Orchestration:} The OpenClaw runtime on \code{chonk} (\code{10.10.8.60}) acts as the control plane and System~2 execution host, dispatching high-frequency triage and gating queries to \code{node900}--\code{node903} over the local lab network without contending for \code{chonk}'s $16\,\text{GB}$ desktop VRAM.
+    \item \textbf{Workstation-Backed Storage:} Model artifacts, evaluation traces, and lab backups are hosted on \code{chonk}'s local storage volumes (exported to lab subnets via NFS as needed), keeping the four Jetson edge nodes lightweight and stateless.
     \item \textbf{Thermal \& Power Envelope:} Each Orin~NX module draws between $10\,\text{W}$ and $15\,\text{W}$ under active inference load, allowing 24/7 continuous triage operations at a fraction of desktop idle power.
-    \item \textbf{Node Redundancy:} Edge inference endpoints expose standard HTTP sockets on port \code{11434}, enabling client-side stateless round-robin load distribution and automatic node failover.
+    \item \textbf{Node Redundancy:} All four edge inference endpoints (\code{node900}--\code{node903}) expose standard HTTP sockets on port \code{11434}, enabling client-side stateless round-robin load distribution and automatic failover when an individual node is offline or under maintenance.
 \end{itemize}
 
 %%% SECTION 3 %%%
@@ -481,6 +492,7 @@ Deploying Tev models to dedicated on-premise edge silicon provides fundamental a
 \end{enumerate}
 
 %%% SECTION 6 %%%
+\balance
 \section{Current Limitations \& Roadmap}
 
 \subsection{Known Constraints}
@@ -501,7 +513,18 @@ Deploying Tev models to dedicated on-premise edge silicon provides fundamental a
 %%% SECTION 7 %%%
 \section{Conclusion}
 
-The combination of the NVIDIA Jetson edge cluster and Tev decision models provides Bitsmasher Lab with a robust, energy-efficient, and air-gapped heuristic reflex layer. By offloading high-velocity classification from desktop GPUs to distributed edge nodes, the lab achieves sub-second agent responsiveness while preserving workstation resources and absolute data privacy.
+The combination of the 4-node NVIDIA Jetson edge cluster (\code{node900}--\code{node903}), Tev decision models, and the OpenClaw orchestration host on \code{chonk} provides Bitsmasher Lab and CU Denver AI security research initiatives with a robust, energy-efficient, and air-gapped heuristic reflex layer. By offloading high-velocity classification from desktop GPUs to distributed edge nodes, the architecture achieves sub-second agent responsiveness while preserving workstation resources and strict data privacy.
 
-\balance
+%%% SECTION 8 %%%
+\section{Funding Disclosure, Institutional Affiliation \& Compliance}
+
+{\footnotesize
+\begin{itemize}[itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Institutional Affiliation:} This research is conducted by Principal Investigator \textbf{Franklin E.~Diaz}, Adjunct Faculty in Information Systems, Business School, \textbf{University of Colorado Denver} (Office: BUS~6204; ORCID: \href{https://orcid.org/0000-0003-4586-8500}{\code{0000-0003-4586-8500}}), in collaboration with \textbf{Bitsmasher Lab}.
+    \item \textbf{Funding Status \& Federal Grant Compliance:} The baseline architecture, hardware deployment (\code{chonk} and \code{node900}--\code{node903}), and empirical design documented in this working draft were \textbf{independently self-funded} on private on-premises laboratory equipment; \textbf{no direct federal grant funds were expended} in the production of this draft. This work informs ongoing federal and institutional sponsored-project proposals routed through the \textbf{University of Colorado Denver Office of Grants and Contracts (OGC)} and \textbf{Research Development Office (RDO)} (including National Science Foundation Secure and Trustworthy Cyberspace [NSF SaTC] and cloud research credit programs). In accordance with \textbf{2~CFR Part~200} and \textbf{NSF Proposal \& Award Policies \& Procedures Guide (PAPPG)} requirements, any subsequent phases, derivative publications, or benchmark evaluations supported by federal awards or shared federally subsidized HPC infrastructure (such as the University of Colorado Research Computing Alpine cluster, jointly funded by CU Boulder, CU Anschutz, CSU, and NSF Award~\code{\#2201538}) will explicitly cite all applicable federal award numbers.
+    \item \textbf{Federal Disclaimer:} \emph{Any opinions, findings, and conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the University of Colorado Denver, the National Science Foundation, or any other funding agency.}
+    \item \textbf{Conflict of Interest (COI) Disclosure:} The Principal Investigator maintains current institutional Conflict of Interest disclosures through the University of Colorado electronic Research Administration (\cpath{era.cu.edu}) system and completed CU Denver OGC sponsored-projects compliance training. This work represents independent academic and laboratory research distinct from commercial employment affiliations.
+\end{itemize}
+}
+
 \end{document}
