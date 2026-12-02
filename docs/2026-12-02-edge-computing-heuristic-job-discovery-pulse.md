@@ -1,5 +1,3 @@
-<!-- project: gitlab.com/thedevilsvoice/openclaw -->
-
 # Why We Shouldn't Send Unredacted Resumes to Cloud APIs: Edge AI and the Economics of Local Triage
 
 Every modern job search—and increasingly, every corporate recruiting workflow—has quietly adopted the same brute-force AI pattern: take a massive pile of raw HTML job descriptions, pair them with a candidate's complete, unredacted resume, and ship the entire payload over the internet to a frontier large language model.
@@ -47,4 +45,4 @@ For organizations deploying autonomous agents across HR, compliance, security te
 **Read the Full Technical Architecture & Implementation:**
 
 For the complete 5-stage pipeline breakdown, reference Python heuristic gate implementation, and embedded cluster benchmarks, read the canonical technical post on Bitsmasher Lab:
-👉 **[https://www.bitsmasher.net/research/blog/2026-12-02-edge-computing-heuristic-job-discovery.html](https://www.google.com/url?sa=E&source=gmail&q=https://www.bitsmasher.net/research/blog/2026-12-02-edge-computing-heuristic-job-discovery.html)**
+👉 **<https://www.bitsmasher.net/research/blog/2026-12-02-edge-computing-heuristic-job-discovery.html>**
