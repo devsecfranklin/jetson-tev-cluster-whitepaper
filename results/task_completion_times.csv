@@ -1,7 +1,7 @@
 workflow,label,mode,without_tev_p50_ms,with_tev_p50_ms,without_tev_p95_ms,with_tev_p95_ms,deflection_pct
-inbox_triage,Inbox,async,0,0,0,0,0
-tool_safety_gate,Safety,sync,0,0,0,0,0
-memory_compaction,Memory,async,0,0,0,0,0
-syslog_filtering,Syslog,async,0,0,0,0,0
-complexity_routing,Routing,sync,0,0,0,0,0
-ats_opportunity_triage,ATS,async,0,0,0,0,0
+inbox_triage,Inbox,async,152.5,14174.2,207.0,29026.3,70.0
+tool_safety_gate,Safety,sync,123.7,12303.6,132.5,17857.6,10.0
+memory_compaction,Memory,async,128.2,9821.0,142.0,14007.8,0.0
+syslog_filtering,Syslog,async,137.8,11305.3,148.2,15051.8,60.0
+complexity_routing,Routing,sync,127.4,9020.1,135.1,15405.7,50.0
+ats_opportunity_triage,ATS,async,134.6,10603.3,147.0,19378.2,80.0

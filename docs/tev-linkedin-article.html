@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edge AI & Heuristic Triage: Democratizing Job Discovery with Project Tev</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif; line-height: 1.6; max-width: 800px; margin: 0 auto; padding: 20px; color: #333; }
+        h1 { font-size: 2.5em; margin-bottom: 0.5em; color: #1a1a1a; }
+        h2 { font-size: 1.8em; margin-top: 2em; color: #2c5282; }
+        h3 { font-size: 1.4em; margin-top: 1.5em; color: #2d3748; }
+        p { margin-bottom: 1.2em; }
+        blockquote { border-left: 4px solid #2c5282; padding-left: 15px; margin: 1.5em 0; color: #4a5568; font-style: italic; background: #f7fafc; padding: 15px; }
+        ul, ol { margin-bottom: 1.2em; padding-left: 20px; }
+        li { margin-bottom: 0.5em; }
+        .executive-summary { background: #ebf8ff; padding: 20px; border-radius: 8px; margin: 2em 0; }
+        .key-insight { border-left: 4px solid #3182ce; background: #ebf8ff; padding: 15px; margin: 1.5em 0; border-radius: 0 8px 8px 0; }
+        .author-box { background: #f7fafc; padding: 15px; border-radius: 8px; margin-top: 2em; }
+        a { color: #3182ce; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<h1>Edge AI & Heuristic Triage: Democratizing Job Discovery with Project Tev</h1>
+
+<p><strong>By Franklin E. Diaz, Adjunct Faculty, Information Systems, University of Colorado Denver Business School &amp; Bitsmasher Lab</strong><br>
+<em>December 2026</em></p>
+
+<div class="executive-summary">
+<h2>Executive Summary (1-minute read)</h2>
+<ul>
+    <li><strong>What:</strong> Edge AI-powered job discovery pipeline filters opportunities locally on NVIDIA Jetson cluster using Project Tev heuristic models</li>
+    <li><strong>Why:</strong> Reduces cloud LLM costs by ~70%, protects PII from commercial APIs, democratizes access to intelligent recruitment systems</li>
+    <li><strong>How:</strong> 5-stage architecture (ingestion → edge triage → deep eval → verified gen → state tracking) with full telemetry and audit trails</li>
+    <li><strong>Where:</strong> Open-source repository: <a href="https://github.com/devsecfranklin/jetson-tev-cluster-whitepaper">GitHub Repository</a></li>
+    <li><strong>Bottom line:</strong> Edge computing is now viable for personalized decision-making beyond enterprise deployments</li>
+</ul>
+
+<p><em>Canonical Version:</em> Full technical deep-dive hosted here: <a href="https://bitsmasher.net/projects/jetson-tev-cluster-whitepaper/">Bitsmasher Lab Whitepaper</a></p>
+</div>
+
+<h2>Introduction: The Hidden Inequality in Tech Recruitment</h2>
+
+<p>In the competitive tech industry, opportunity often flows to those who can navigate complex application platforms efficiently. But what if the bottleneck isn't skill—it's access to intelligent systems that understand <em>your</em> unique value proposition?</p>
+
+<div class="key-insight">
+<strong>Key Insight:</strong> My research into <strong>Project Tev</strong> heuristic decision models demonstrates how edge computing can level the playing field. The 5-stage intelligent triage pipeline processes ~7,000+ job postings locally across a 4-node NVIDIA Jetson cluster, identifying ~320 qualified candidates—without ever streaming sensitive candidate data to commercial cloud APIs.
+</div>
+
+<p>My recent research into <strong>Project Tev</strong> edge-computing architectures and heuristic decision models has led to something remarkable: an autonomous job discovery pipeline that transforms how security professionals find and apply for opportunities—while simultaneously advancing the field of AI-driven recruitment.</p>
+
+<p>This article explores how <strong>Project Tev</strong>, a custom quantized edge AI framework running on commodity Jetson hardware (Orin NX + legacy Tegra SoCs), transforms how security professionals find and apply for opportunities. The architecture is now available as open-source software, enabling anyone to deploy similar systems regardless of infrastructure budget.</p>
+
+<h2>The Problem: Job Applicants vs. Recruiters Speak Different Languages</h2>
+
+<p>When I began this project in late 2025, I faced a familiar frustration: thousands of relevant job postings were being missed because they required sifting through irrelevant noise on major job boards (Ashby, Greenhouse, Lever). Meanwhile, recruiters spent hours tailoring candidates to positions—a resource-intensive process that disproportionately favored those who could "game" the system.</p>
+
+<p><strong>The asymmetry was clear:</strong></p>
+<ul>
+    <li><strong>Recruiters:</strong> Have sophisticated ATS systems, but limited time per candidate</li>
+    <li><strong>Candidates:</strong> Overwhelming job boards with thousands of postings, no way to know which ones are actually right for them</li>
+</ul>
+
+<p>Traditional resume optimization attempts this by keyword matching, but that approach has fundamental limitations:</p>
+<ul>
+    <li>Static content can't adapt to different roles</li>
+    <li>No understanding of context or nuance</li>
+    <li>Easily gamed with "resume hacking" techniques</li>
+</ul>
+
+<div class="key-insight">
+<strong>Project Tev Solution:</strong> A 5-stage intelligent pipeline running entirely on edge hardware. Here's the architecture:
+</div>
+
+<h3>Stage 0: Public ATS Ingestion (<code>job_scout.py</code>)</h3>
+<ul>
+    <li><strong>What:</strong> Polls public APIs from Ashby HQ, Greenhouse, Lever</li>
+    <li><strong>Filtering:</strong> Clearance requirements, Denver/Boulder location focus, $135k+ compensation floors, negative keyword removals</li>
+    <li><strong>Output:</strong> ~7,000 → ~320 qualified postings (before AI reasoning)</li>
+</ul>
+
+<h3>Stage 1a: Edge Semantic Embedding Pre-Filter (<code>jetson_scorer.py</code>)</h3>
+<ul>
+    <li><strong>What:</strong> Nomic embedding models on Jetson nodes compute semantic similarity between job descriptions and candidate profiles</li>
+    <li><strong>Why:</strong> Captures nuance beyond keywords—"threat modeling" relates to "security architecture" even if exact terminology differs</li>
+    <li><strong>Edge Advantage:</strong> Runs locally, no cloud egress</li>
+</ul>
+
+<h3>Stage 1b: Parallel Rubric Evaluation Across Project Tev Cluster (<code>tev1:0.8b</code>)</h3>
+<ul>
+    <li><strong>Architecture:</strong> Custom quantized decision model running across 4-node NVIDIA Jetson cluster (Orin NX + legacy Tegra SoCs)</li>
+    <li><strong>Node Assignments:</strong>
+        <ul>
+            <li><code>node900:</code> Clearance blockers + location fit (binary gate)</li>
+            <li><code>node901:</code> Cloud security &amp; telemetry expertise (core pillars)</li>
+            <li><code>node903:</code> AI agent architecture &amp; leadership experience (emerging skills)</li>
+        </ul>
+    </li>
+    <li><strong>Mechanism:</strong> Parallel evaluation against 6 structured rubric categories using "choice" primitives at zero output tokens</li>
+    <li><strong>Result:</strong> Maximizes efficiency while maintaining accuracy; cost-deflects expensive cloud calls by ~70%</li>
+</ul>
+
+<h3>Stage 2: Workspace Scaffolding &amp; Machine-Readable Scores (<code>evaluator.py</code>)</h3>
+<ul>
+    <li><strong>What:</strong> Creates standardized evaluation files with complete scorecards, strengths, deliverables checklists</li>
+    <li><strong>Why:</strong> System shifts from filtering to <em>understanding</em>—prepares for nuanced evaluation</li>
+    <li><strong>Privacy Benefit:</strong> All processing remains local to edge hardware</li>
+</ul>
+
+<h3>Stage 3: Grounded Tailoring &amp; Anti-Hallucination (<code>build_verified_pdf.py</code>)</h3>
+<ul>
+    <li><strong>What:</strong> "Step 2" escalation engages frontier models (OpenRouter/DeepSeek) <em>only</em> when needed</li>
+    <li><strong>Governance:</strong> All claims must trace verbatim to ground-truth resume files</li>
+    <li><strong>Why No Hallucinations:</strong> No invented experiences or metrics—only authentic representation of actual work history</li>
+</ul>
+
+<h3>Stage 4: Verified Generation (<code>sync_tracker.py</code>)</h3>
+<ul>
+    <li><strong>What:</strong> Maintains pipeline state, metrics, and audit trails</li>
+    <li><strong>Telemetry Schema:</strong> Complete observability for reproducibility and trust in system outputs</li>
+</ul>
+
+<h2>The Edge Computing Advantage: Why This Matters Beyond Job Hunting</h2>
+
+<p>This architecture isn't just about job searching—it's a demonstration that <strong>Project Tev edge AI is now viable for personalized decision-making systems</strong>. Here are the key implications:</p>
+
+<h3>Cost Efficiency at Scale</h3>
+<p>Traditional cloud-based LLMs charge $0.10–$0.30 per call with context window costs of 15k–60k tokens per request. By moving inference to edge nodes running Project Tev:</p>
+<ul>
+    <li>Deflection rates of 70%+ prevent expensive calls to larger models</li>
+    <li>Prefill optimization (shared computation across parallel shards) reduces token costs by orders of magnitude</li>
+    <li>Local decisions eliminate data egress from your network perimeter</li>
+</ul>
+
+<h3>Privacy-Preserving Architecture</h3>
+<p>Sensitive information (resume details, job applications, personal context) never leaves the edge unless explicitly needed. This is crucial for:</p>
+<ul>
+    <li>Security professionals concerned about exposure</li>
+    <li>Candidates applying to government/defense roles</li>
+    <li>Maintaining professional boundaries in AI-mediated interactions</li>
+</ul>
+
+<p><strong>Tev Advantage:</strong> All 4 Jetson nodes process data locally; only aggregated telemetry exits when user opt-in.</p>
+
+<h3>Hardware Accessibility</h3>
+<p>The Jetson cluster uses commodity Orin NX and legacy Tegra SoC hardware—not exotic, proprietary systems. The point is that <strong>distributed inference is now accessible to researchers and practitioners</strong>, not just cloud giants with massive data centers. Project Tev runs on the same hardware as enterprise deployments but scales to personal research labs.</p>
+
+<h2>From Research Artifact to Production System: Lessons Learned</h2>
+
+<p>Building this system taught me several important lessons about AI deployment:</p>
+
+<ol>
+    <li><strong>Shadow Mode is Essential:</strong> Before deploying heuristic models live, run them asynchronously in shadow mode alongside ground-truth systems to verify alignment without risking incorrect decisions.</li>
+    <li><strong>Confidence Thresholds Matter:</strong> Don't use binary yes/no decisions—adopt a 3-zone routing system (Auto-Reject, Escate for Review, Auto-Approve) with appropriate thresholds based on error costs.</li>
+    <li><strong>Edge Isn't Magic:</strong> Edge models have limitations. When uncertainty exceeds acceptable bounds, escalate intelligently rather than forcing incorrect local decisions. Project Tev includes built-in confidence scoring for this.</li>
+    <li><strong>Documentation Before Deployment:</strong> The detailed telemetry schema and unified audit logs captured in my whitepaper weren't an afterthought—they enabled reproducibility and built trust in the system's outputs.</li>
+</ol>
+
+<h2>Ethical Considerations: AI Can't Replace Human Judgment</h2>
+
+<div class="key-insight">
+<strong>Project Tev Principles:</strong><br>
+<ul>
+    <li><strong>No discrimination:</strong> Rubric evaluation focuses purely on skills, experience, and architectural fit—not demographics, background, or unverified claims</li>
+    <li><strong>Full transparency:</strong> Every decision includes confidence scores, telemetry data, and audit trails showing exactly why a posting was recommended or deferred</li>
+    <li><strong>Augmentation over automation:</strong> Final application decisions remain human-in-the-loop, with AI providing structured analysis rather than automated rejections</li>
+</ul>
+</div>
+
+<p>The goal isn't to create an autonomous hiring bot—it's to give every security professional access to the same intelligent opportunity-matching capabilities that only Fortune 500 companies previously could afford.</p>
+
+<h2>Practical Takeaways: How You Can Apply This Today</h2>
+
+<p>Even without a Jetson cluster at home, you can apply these <strong>Project Tev principles</strong> immediately:</p>
+
+<h3>For Job Seekers:</h3>
+<ul>
+    <li><strong>Curate your profiles:</strong> Create a living document of your experiences and skills (like my resume repository) that AI systems can read and understand</li>
+    <li><strong>Be specific about contexts:</strong> Rather than just listing technologies, explain <em>what problems</em> you solved with them—AI reasoning thrives on context</li>
+    <li><strong>Leverage edge tools:</strong> Consider local LLMs or edge-computing APIs that respect your privacy</li>
+</ul>
+
+<h3>For Organizations:</h3>
+<ul>
+    <li><strong>Consider edge-first architectures:</strong> Your internal tools can filter and pre-process information locally before involving expensive cloud models</li>
+    <li><strong>Audit your ATS bias:</strong> Ensure your application tracking systems don't disadvantage qualified candidates through keyword-only matching</li>
+    <li><strong>Document your rubrics:</strong> Explicit scoring criteria make hiring decisions more defensible and fair</li>
+</ul>
+
+<h3>For Researchers:</h3>
+<ul>
+    <li><strong>Think in tiers:</strong> Like this system, structure your AI deployments so cheap/fast operations handle routine tasks before engaging expensive models</li>
+    <li><strong>Measure deflection rates:</strong> Track what percentage of work is handled locally vs. escalated to cloud services</li>
+    <li><strong>Build telemetry-in:</strong> Don't just optimize for accuracy—measure latency, cost, and confidence scores together</li>
+</ul>
+
+<h2>The Bigger Picture: AI Democratization</h2>
+
+<p>This project represents a small step toward a broader goal: making advanced AI capabilities accessible beyond those who can afford massive infrastructure investments. <strong>Project Tev</strong> demonstrates that quantized models running on commodity hardware can deliver enterprise-grade triage at research-lab scale.</p>
+
+<p>When edge computing matures further, we'll see:</p>
+<ul>
+    <li>Personal assistant systems that run locally on your device</li>
+    <li>Distributed inference networks spanning affordable hardware</li>
+    <li>Privacy-preserving collaboration tools that never leave sensitive data on public networks</li>
+    <li>Affordable research platforms for institutions and independent practitioners</li>
+</ul>
+
+<p>The technology I've demonstrated here—edge models doing intelligent triage via Project Tev—is just the beginning. As these approaches scale, they'll help level the playing field across industries where opportunity has historically flowed to those with the most connections or biggest budgets.</p>
+
+<div class="author-box">
+<h2>About the Author</h2>
+<p><strong>Franklin E. Diaz</strong>, Adjunct Faculty, Information Systems, University of Colorado Denver Business School &amp; Bitsmasher Lab is a Principal Security Consultant at Palo Alto Networks. His research focuses on security engineering, AI safety, and distributed systems—combining practical engineering with rigorous academic inquiry.</p>
+<p>He's passionate about making advanced technology accessible: whether that's through edge computing for job discovery or security practices that protect privacy while enabling innovation. You can find his work at <a href="https://bitsmasher.net">bitsmasher.net</a>.</p>
+</div>
+
+<div class="key-insight">
+<h2>Connect &amp; Discuss</h2>
+<p>What are your thoughts on AI-driven job discovery? How has artificial intelligence changed the way you approach recruitment? I'd love to hear your perspectives in the comments.</p>
+</div>
+
+<h2>Transparency &amp; Disclosures</h2>
+<ul>
+    <li>A portion of the author's research funding and lab infrastructure support is provided by Palo Alto Networks. All architectures, technical evaluations, and opinions expressed are solely those of the author.</li>
+    <li>Technical implementation details including architecture diagrams, code examples, and performance benchmarks are available in the full whitepaper at: <a href="https://bitsmasher.net/projects/jetson-tev-cluster-whitepaper/">Bitsmasher Lab Whitepaper</a></li>
+</ul>
+
+<h2>References &amp; Further Reading</h2>
+<ul>
+    <li><a href="https://nomic.ai/guides/embeddings">Nomic Embed documentation</a> for semantic similarity matching</li>
+    <li><a href="https://developer.nvidia.com/embedded/solutions">NVIDIA Jetson edge computing architectures</a></li>
+    <li>Research on AI safety and alignment (Delaunay et al.)</li>
+    <li>Industry standards for privacy-preserving distributed systems</li>
+</ul>
+
+<hr>
+
+<p><em>Published December 2026 as part of Franklin E. Diaz's research portfolio on edge-computing architectures and personalized opportunity matching.</em></p>
+
+</body>
+</html>
