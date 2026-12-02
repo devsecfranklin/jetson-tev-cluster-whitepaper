@@ -1,11 +1,11 @@
 blank_issues_enabled: true
 contact_links:
   - name: Read the Compiled White Paper (PDF)
-    url: https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper/blob/main/jetson-tev-cluster-whitepaper.pdf
+    url: https://github.com/devsecfranklin/jetson-tev-cluster-whitepaper/blob/main/jetson-tev-cluster-whitepaper.pdf
     about: Latest compiled two-column PDF draft
   - name: Machine-Readable Agent Index (llms.txt)
-    url: https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper/blob/main/llms.txt
+    url: https://github.com/devsecfranklin/jetson-tev-cluster-whitepaper/blob/main/llms.txt
     about: Canonical Markdown twin, CSV data files, BibTeX, and example pipelines
   - name: Experimental Roadmap (EXPERIMENTS-AND-USE-CASES.md)
-    url: https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper/blob/main/EXPERIMENTS-AND-USE-CASES.md
+    url: https://github.com/devsecfranklin/jetson-tev-cluster-whitepaper/blob/main/EXPERIMENTS-AND-USE-CASES.md
     about: Full experimental design (Experiments 0-14) and Minimal Empirical Pilot protocol

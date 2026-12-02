@@ -3,7 +3,7 @@ description: Share peer-review notes, methodology suggestions, or typo/citation 
 title: "[Feedback]: "
 labels: ["documentation", "feedback"]
 assignees:
-  - n0ctilucent
+  - devsecfranklin
 body:
   - type: markdown
     attributes:

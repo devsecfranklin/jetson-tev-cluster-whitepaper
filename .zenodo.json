@@ -25,7 +25,7 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper",
+      "identifier": "https://github.com/devsecfranklin/jetson-tev-cluster-whitepaper",
       "relation": "isSupplementTo",
       "scheme": "url"
     }

@@ -3,7 +3,7 @@ description: Report a problem reproducing the LaTeX/Autotools build, example pip
 title: "[Replication]: "
 labels: ["bug"]
 assignees:
-  - n0ctilucent
+  - devsecfranklin
 body:
   - type: markdown
     attributes:

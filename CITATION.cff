@@ -10,7 +10,7 @@ authors:
     orcid: "https://orcid.org/0000-0003-4586-8500"
     affiliation: "University of Colorado Denver (Business School, Information Systems) & Bitsmasher Lab"
     email: "franklin.diaz@ucdenver.edu"
-repository-code: "https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper"
+repository-code: "https://github.com/devsecfranklin/jetson-tev-cluster-whitepaper"
 license: "MIT"
 keywords:
   - "Edge AI"
