@@ -1,7 +1,8 @@
 # Publishing Guide for LinkedIn Articles
 
 ## Article Published
-**Filename:** `teva-ai-edge-computing-and-personalized-job-discovery.md`  
+
+**Filename:** `tev-ai-edge-computing-and-personalized-job-discovery.md`  
 **Location:** `/home/franklin/.openclaw/workspace-research/projects/jetson-tev-cluster-whitepaper/docs/`  
 **Date:** December 2, 2026  
 **Word Count:** ~3,500 words (optimal range for LinkedIn Articles)
@@ -9,15 +10,17 @@
 ## Publishing Workflow
 
 ### Step 1: Verify Content Quality
+
 - Review the complete article in your preferred editor
 - Check for accuracy of technical claims and references
 - Ensure tone matches your professional brand
 
 ### Step 2: Prepare for LinkedIn Upload
+
 1. **Extract SEO Meta:** Create custom title and description (different from article body title)
    - Title field goes to `SEO Title` in LinkedIn Editor
    - First 160 characters becomes the meta description
-   
+
 2. **Prepare Supporting Files:**
    - Create `/images/` directory for any graphics
    - Consider adding code diagrams or architecture visualizations
@@ -29,7 +32,7 @@
 
 ### Step 3: Upload via LinkedIn Web Interface
 
-1. Go to https://www.linkedin.com/pulse/create-new-article
+1. Go to <https://www.linkedin.com/pulse/create-new-article>
 2. Fill in the form fields:
    - **Title:** Use your article title (SEO optimized, under 100 chars ideally)
    - **Description:** Custom meta description (what appears in Google results)
@@ -44,12 +47,14 @@
 ### Step 4: Drive Traffic via Feed Post
 
 After publishing the article, create a regular LinkedIn feed post that:
+
 - Mentions the key insight or story hook
 - Includes a call-to-action pointing to the full article
 - Uses hashtags strategically (#AI #EdgeComputing #JobSearch #SecurityEngineering)
 
 Example post:
-```
+
+```text
 🧠 Edge computing isn't just for industrial applications—it can transform how professionals discover opportunities.
 
 I've been working on an autonomous job discovery pipeline using Tev AI models across a 4-node Jetson cluster. This architecture handles intelligent filtering before escalating to larger models, reducing costs by 70%+ while maintaining accuracy.
@@ -70,10 +75,12 @@ What do you think about AI-driven opportunity matching? Let's discuss in the com
 ## SEO & Search Strategy
 
 **Why Articles vs. Posts:**
+
 - **Articles:** Permanent `/pulse/` URLs, fully indexed by Google, can rank in search
 - **Posts:** Behind login wall, mostly not indexed, better for short-term engagement
 
 **Optimization Tips:**
+
 1. **Custom Meta Title:** Don't rely on automatic title extraction—set SEO-friendly title manually
 2. **First Paragraph:** Your first 160 characters appear in Google results and feed previews
 3. **Keywords:** Include naturally (edge computing, AI job discovery, security engineering)
@@ -83,11 +90,13 @@ What do you think about AI-driven opportunity matching? Let's discuss in the com
 ## Archive & Version Management
 
 Keep a local copy in this directory:
+
 - Original drafts in `/docs/` or `/drafts/` subdirectory
 - Published versions tracked separately
 - Note publication dates and LinkedIn URLs in metadata
 
 This archive lets you:
+
 - Track which articles drive the most engagement
 - Refresh content based on analytics
 - Maintain a portfolio of your work over time
