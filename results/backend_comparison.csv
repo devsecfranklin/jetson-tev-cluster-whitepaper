@@ -1,0 +1,5 @@
+arm,model,deflection_pct,without_tev_p50_ms,with_tev_p50_ms,without_tev_p95_ms,with_tev_p95_ms,without_tev_acc_pct,with_tev_acc_pct,wakeup_cost_no_usd,wakeup_cost_with_usd
+local_chonk,qwen3.5:9b,45.0,130.7,11040.1,164.3,20134.1,90.0,90.0,0.0,0.0
+gemini_flash,gemini-2.5-flash,45.0,416.1,11260.6,557.5,20149.5,95.0,95.0,0.249,0.1343
+openrouter_deepseek,deepseek/deepseek-chat,45.0,1141.7,11823.7,2365.7,20770.4,95.0,95.0,0.4485,0.2418
+openrouter_sonnet,anthropic/claude-sonnet-5.5,45.0,0.0,11156.8,749.3,20163.0,75.0,83.3,1.6763,1.1205
