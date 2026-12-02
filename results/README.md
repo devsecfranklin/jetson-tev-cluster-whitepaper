@@ -21,7 +21,7 @@ Paired A/B task-completion latency data from the $N=60$ empirical pilot (`evals/
 
 Cross-arm summary comparing `local_chonk` (`qwen3.5:9b`), `gemini_flash` (`gemini-2.5-flash`), `openrouter_deepseek` (`deepseek/deepseek-chat`), and `openrouter_sonnet` (`anthropic/claude-sonnet-5.5`) across the same $N=60$ pilot corpus.
 
-> **Data Note (`openrouter_sonnet`):** In the December 2, 2026 pilot run, 37/60 `openrouter_sonnet` control calls returned upstream API errors/rate-limits and logged `0 ms`, causing the raw `without_tev_p50_ms` column to report `0.0` (the median across the 23 successful calls was `645.1 ms`). `local_chonk`, `gemini_flash`, and `openrouter_deepseek` completed all 60/60 calls cleanly.
+> **Verification Note:** All four arms (`local_chonk`, `gemini_flash`, `openrouter_deepseek`, and `openrouter_sonnet`) completed 60/60 calls with `0` errors (`--pace-ms 300` with exponential retry/backoff on HTTP 429/5xx and null-`choices` responses), achieving exact accuracy parity (`90.0%`, `95.0%`, `95.0%`, `93.3%`), `0` false deflections, and `-46.1%` cloud context-wakeup cost reduction across all three cloud backends.
 
 ### Regenerating the White Paper Graphs
 

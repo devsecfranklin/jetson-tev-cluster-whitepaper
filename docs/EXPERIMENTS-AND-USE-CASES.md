@@ -1,9 +1,9 @@
 # Experimental Roadmap & Lab Use Cases: Tev on the 4-Node NVIDIA Jetson Cluster
 
 **Project:** Edge-Accelerated Heuristic Triage (`jetson-tev-cluster-whitepaper`)  
-**Lab Topology:** `chonk` (`10.10.8.60`, OpenClaw Orchestrator & System 2 Host, RX 9070 XT 16 GB) $\leftrightarrow$ 4-Node Jetson Cluster (`node900`–`node903`, `10.10.12.90`–`93:11434`)  
+**Lab Topology:** `chonk` (`10.10.8.60`, OpenClaw Orchestrator & System 2 Host, RX 9070 XT 16 GB) $\leftrightarrow$ 4-Node Jetson Nano 2GB Cluster (`node900`–`node903`, `10.10.12.90`–`93:11434`, L4T R32.7.6 / CUDA 10.2)  
 **Target Model & Protocol:** `tev1:0.8b` via Jev `POST /v1/systemone` (`noul` and `choice` primitives)  
-**Date:** December 1, 2026  
+**Date:** December 2, 2026  
 
 ---
 
@@ -91,40 +91,41 @@ Log every decision event in both arms (via the live OpenClaw `agents.defaults.de
 }
 ```
 
-#### Target Reporting Table for the White Paper (WITH vs. WITHOUT Tev)
+#### Completed $N=60$ Pilot Reporting Table (WITH vs. WITHOUT Tev — `local_chonk` `qwen3.5:9b` vs. 4× Jetson Nano 2GB)
 
-| Workload Category | Mode (Sync / Async) | Calls (No Tev → With Tev) | **Deflection % ($d$)** | Min Break-Even $d_{\min} = T_1/T_2$ | Context-Wakeup Tokens Saved | Est. Cost Saved (USD) | Cost-Weighted Fidelity | `p95` Latency (No Tev → With Tev) |
+*Measured via `evals/scripts/bench_callout_deflection.py` (`evals/results/pilot_summary.json`; $\tau_{\text{low}}=0.15$, $\tau_{\text{high}}=0.85$; cluster-parallel wall time `260.34 s` = `4,339 ms/item` under CUDA 10.2 Ollama CPU fallback, `size_vram=0`; `ECE = 0.1052`, `Brier = 0.0973`; **0 false deflections**):*
+
+| Workload Category | Mode | Calls (No Tev → With Tev) | **Deflection % ($d$)** | Context-Wakeup Tokens Saved | Accuracy (No → With) | False Defl. | `p50` ms (No → With) | `p95` ms (No → With) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Inbox / Document Triage | Async | — | — | — | — | — | — | — |
-| Tool-Execution Safety Gating | Sync | — | — | — | — | — | — | — |
-| Memory Compaction (`MEMORY.md`) | Async | — | — | — | — | — | — | — |
-| Syslog / Telemetry Filtering | Async | — | — | — | — | — | — | — |
-| OpenClaw Complexity Routing | Sync | — | — | — | — | — | — | — |
-| Opportunity Triage (ATS — `scouted_cache.json`) | Async | — | — | — | — | — | — | — |
-| **Total / Weighted Mean** | — | — | — | — | — | — | — | — |
+| Inbox / Document Triage | Async | 10 → 3 | 70.0% | 126,000 | 90% → 90% | 0 | 152.5 → 14,174.2 | 207.0 → 29,026.3 |
+| Tool-Execution Safety Gating | Sync | 10 → 9 | 10.0% | 28,000 | 100% → 100% | 0 | 123.7 → 12,303.6 | 132.5 → 17,857.6 |
+| Memory Compaction (`MEMORY.md`) | Async | 10 → 10 | 0.0% | 0 | 80% → 80% | 0 | 128.2 → 9,821.0 | 142.0 → 14,007.8 |
+| Syslog / Telemetry Filtering | Async | 10 → 4 | 60.0% | 132,000 | 80% → 80% | 0 | 137.8 → 11,305.3 | 148.2 → 15,051.8 |
+| OpenClaw Complexity Routing | Sync | 10 → 5 | 50.0% | 132,000 | 100% → 100% | 0 | 127.4 → 9,020.1 | 135.1 → 15,405.7 |
+| Opportunity Triage (ATS — `scouted_cache.json`) | Async | 10 → 2 | 80.0% | 320,000 | 90% → 90% | 0 | 134.6 → 10,603.3 | 147.0 → 19,378.2 |
+| **Total / Overall ($N=60$)** | **Mixed** | **60 → 33** | **45.0%** | **738,000** | **90% → 90%** | **0** | **130.7 → 11,040.1** | **164.3 → 20,134.1** |
+
+*Cross-arm cloud wakeup savings (`evals/results/pilot_summary.json`, 60/60 clean calls per arm): `gemini_flash` (`gemini-2.5-flash`) `$0.2490 → $0.1343` (`-46.1%`, `95.0% → 95.0%` acc., `416.1 ms` p50); `openrouter_deepseek` (`deepseek/deepseek-chat`) `$0.4485 → $0.2418` (`-46.1%`, `95.0% → 95.0%` acc., `1,141.7 ms` p50); `openrouter_sonnet` (`anthropic/claude-sonnet-5.5`) `$5.0250 → $2.7098` (`-46.1%`, `93.3% → 93.3%` acc., `655.6 ms` p50); `sim_cache_ttl_misses_over_300s = 3`.*
 
 ---
 
 ## Part 1: Systems, Performance & Resilience Experiments
 
-### Experiment 1 — Heterogeneous Cluster Scaling & Tail-Latency Study
+### Experiment 1 — Cluster Scaling & Tail-Latency Study *(Baseline Measured in `systems_metrics.json`)*
 
-**Question:** How does throughput scale across 1, 2, 3, and 4 nodes, and how does the legacy Tegra SoC (`node903`, `10.10.12.93`) affect tail latency (`p95`/`p99`) in a naive round-robin pool?
+**Question:** How does throughput scale across 1, 2, 3, and 4 Jetson Nano 2GB nodes (`node900`–`node903`), and how do per-node stragglers (`node903`) and Phase 2 Orin NX upgrades affect tail latency (`p95`/`p99`) in a round-robin or sharded barrier pool?
 
-- **Setup:** Replay a fixed batch of 1,000 `noul` + `choice` requests from `chonk` at concurrency levels `c = {1, 2, 4, 8, 16, 32}` across:
-  1. `node900` only (1× Orin NX baseline)
-  2. `node900` + `node901` (2× Orin NX)
-  3. `node900`–`node902` (3× Orin NX)
-  4. `node900`–`node903` (3× Orin NX + 1× Tegra SoC, naive round-robin)
-  5. `node900`–`node903` with **weighted / least-inflight routing** (or hedged requests)
+- **Pilot Result (`evals/results/systems_metrics.json`):** In the 4-node ATS pipeline (`node902` `nomic-embed-text` median `1,090.9 ms`), 3-shard parallel barrier runs completed in `17,182.1 ms` median (`node900`: `13.1–14.5 s`, `node901`: `12.8 s`, straggler `node903`: `17.0–17.7 s`). Across the 60-item parallel sweep, 3 Nano 2GB `tev1:0.8b` nodes achieved `260.34 s` wall clock (`4,339 ms/item` amortized).
+- **Phase 2 Setup:** Replay a fixed batch of 1,000 `noul` + `choice` requests from `chonk` at concurrency levels `c = {1, 2, 4, 8, 16, 32}` comparing 1–4× Jetson Nano 2GB nodes, CUDA 10.2 GPU-offloaded `llama.cpp`, planned Phase 2 Orin NX nodes, and **weighted / least-inflight routing** (or hedged requests).
 - **Metrics:** Requests/sec, `p50`/`p95`/`p99` end-to-end latency, per-node queue depth.
-- **Expected Insight:** Quantifies whether `node903` should remain in the primary round-robin pool or be assigned a lower weight / dedicated auxiliary role (e.g., async batch jobs) to keep interactive `p99` under 100 ms.
+- **Expected Insight:** Quantifies when `node903` should receive lower weight or async-only roles and maps the scaling curve from Nano 2GB CPU fallback to GPU-accelerated Phase 2 tiers.
 
-### Experiment 2 — `chonk` VRAM & System 2 Context-Window Isolation
+### Experiment 2 — `chonk` VRAM & System 2 Context-Window Isolation *(Baseline Measured in `systems_metrics.json`)*
 
 **Question:** How much System 2 latency and VRAM fragmentation is eliminated on `chonk` (16 GB Radeon RX 9070 XT) by offloading triage to `node900`–`node903`?
 
-- **Setup:** Load a heavyweight System 2 coding/reasoning model (e.g., `qwen3.6` with 32k and 64k KV cache) on `chonk` while running a continuous background triage stream (10–30 queries/min):
+- **Pilot Result (`evals/results/systems_metrics.json`):** Idle `chonk` RX 9070 XT sits at `1,447.1 MB` VRAM (`23.0 W`); loading `qwen3.5:9b` consumes `7,870.0 MB` (`47.0 W`, warm `1,601.9 ms`), loading 14B consumes `10,686.4 MB` (`55.0 W`), and 9B↔14B model swaps introduce `2,039.1–2,126.9 ms` stalls.
+- **Follow-On Setup:** Load a heavyweight System 2 coding/reasoning model (e.g., `qwen3.6` with 32k and 64k KV cache) on `chonk` while running a continuous background triage stream (10–30 queries/min):
   - **Baseline A:** Triage routed to `chonk` (model swap or co-resident small model on the same 16 GB GPU).
   - **Treatment B:** Triage routed to `node900`–`node903` via `/v1/systemone`.
 - **Metrics:** `chonk` VRAM high-water mark, KV cache evictions/reloads, System 2 time-to-first-token (TTFT), System 2 decode tokens/sec, and triage latency.
@@ -132,11 +133,11 @@ Log every decision event in both arms (via the live OpenClaw `agents.defaults.de
 
 ### Experiment 3 — Energy-per-Decision & 24-Hour Thermal Soak
 
-**Question:** What is the real joules-per-classification advantage of Orin NX edge nodes over desktop GPU inference under continuous 24/7 triage?
+**Question:** What is the real joules-per-classification advantage of 5–10 W Jetson Nano 2GB nodes (and planned 10–15 W Orin NX upgrades) over desktop GPU inference (`chonk` `47–55 W` active GPU board power) under continuous 24/7 triage?
 
-- **Setup:** Sample Orin NX power rails via `tegrastats` (or smart plug wall-power meter) on `node900`–`node902` and GPU board power via `rocm-smi`/`sensors` on `chonk` during a 24-hour synthetic telemetry replay.
+- **Setup:** Sample Jetson Nano 2GB power rails via `tegrastats` (or smart plug wall-power meter) on `node900`–`node903` and GPU board power via `rocm-smi`/`sensors` on `chonk` during a 24-hour synthetic telemetry replay.
 - **Metrics:** Watts (idle vs. active), joules per 1,000 classifications, SoC thermal stability (°C), and throttling events.
-- **Bonus Track:** Compare random-I/O wear and cold-start load time between MicroSD and NVMe M.2 once `node902` is upgraded.
+- **Bonus Track:** Compare random-I/O wear and cold-start load time between MicroSD on Nano 2GB and NVMe M.2 on planned Phase 2 Orin NX nodes.
 
 ### Experiment 4 — Node Failover & Chaos Resilience
 
@@ -163,16 +164,16 @@ Log every decision event in both arms (via the live OpenClaw `agents.defaults.de
 
 To elevate this study from a systems architecture note into a rigorous **Information Systems & AI Systems Economics** contribution (well-suited for CU Denver Business School, NSF, and DOE reviewers), Part 1B models **net timing break-even**, **prompt-cache side effects**, **true full-lifecycle TCO (including human SRE labor)**, and the **minimum viable hardware floor** for repurposing depreciated edge silicon.
 
-### Experiment 9 — Net Wall-Clock Break-Even, Async Pre-Scoring, Cold-Start Residency & Shared-Prefill Batching
+### Experiment 9 — Net Wall-Clock Break-Even, Async Pre-Scoring, Cold-Start Residency & Shared-Prefill Batching *(Pilot Measured in `systems_metrics.json`)*
 
-**Questions:**
+**Questions & Pilot Findings:**
 
-1. *Escalation Tax Break-Even:* Against (a) local `qwen3.6` on `chonk` and (b) fast cloud APIs (e.g., Gemini Flash at ~300–500 ms TTFT), what minimum deflection rate $d_{\min} = T_1 / T_2$ is required before routing through Orin NX (`node900–902`) vs. legacy Tegra (`node903`) stops saving time and starts **adding** net latency?
-2. *Interactive vs. Asynchronous Timing:* Can Tev run asynchronously or speculatively ahead of System 2 (pre-scoring incoming inbox/syslog/compaction queues while the user is idle) so perceived interactive stall time drops to near zero?
-3. *Shared-Prefill Multi-Question Batching:* How does inference latency scale with $k \in \{1, 2, 4, 8\}$ rubric questions per `state` in a single `POST /v1/systemone` call on Orin NX vs. `node903`? (If shared KV prefill completes 4 checks in ~1.1× the time of 1 check, batching shifts the timing equation decisively toward local gating.)
-4. *Cold-Start & Weight-Eviction Spikes:* What is the cold-start reload penalty on legacy Tegra flash (`node903`) vs. Orin NX NVMe when Ollama evicts weights (`keep_alive` timeout), and what memory reservation policy keeps `tev1:0.8b` permanently resident without OOM-killing co-located services (e.g., `50controls` on `node903`)?
+1. *Escalation Tax Break-Even:* Against (a) local `qwen3.5:9b` on `chonk` (`130.7 ms` p50) and (b) cloud APIs (`gemini-2.5-flash` `416.1 ms`, `deepseek-chat` `1,141.7 ms`), the Nano 2GB pilot under CUDA 10.2 CPU fallback (`size_vram=0`, `10.97 s` single-req p50) proves $T_1 > T_2$ for synchronous calls—placing Nano 2GB CPU fallback strictly in asynchronous lanes while establishing the exact target for CUDA 10.2 GPU offload and planned Phase 2 Orin NX nodes.
+2. *Interactive vs. Asynchronous Timing:* Running Tev asynchronously ahead of System 2 (pre-scoring incoming inbox/syslog/ATS queues while the user is idle) reduces perceived interactive stall time to zero.
+3. *Shared-Prefill Multi-Question Batching (Measured):* On Jetson Nano 2GB (`evals/results/systems_metrics.json`), batching $k \in \{1, 2, 4\}$ rubric questions per `state` reduced per-question latency from `7,872.5 ms` ($k=1$) to `5,725.2 ms` ($k=2$, **1.38× speedup**) and `4,636.2 ms` ($k=4$, **1.70× speedup**).
+4. *Cold-Start & Weight-Eviction Spikes (Measured):* Cold-start warmups on Nano 2GB microSD/zram measured `10.09 s` (`node901`), `49.00 s` (`node900`), and `106.24 s` (`node903`), demonstrating the necessity of `keep_alive` pinning and Phase 2 NVMe storage.
 
-- **Setup:** Benchmark single-question vs. batched ($k \in \{1, 2, 4, 8\}$) prompts and forced cold-starts across `node900–903`, comparing hedged routing (firing an Orin NX backup if `node903` exceeds 150 ms) against static round-robin.
+- **Follow-On Setup:** Extend batching to $k=8$ and benchmark CUDA 10.2 `llama.cpp` Maxwell GPU offload plus planned Phase 2 Orin NX NVMe nodes against the Nano 2GB CPU-fallback baseline.
 - **Metrics:** Break-even deflection curve $d_{\min}(T_1, T_2)$ per node class, batching speedup factor, cold-start reload latency (ms), resident RSS footprint, and OOM stability under 24-hour soak.
 
 ### Experiment 10 — The Prompt-Cache TTL Expiration Trap
@@ -216,10 +217,10 @@ To elevate this study from a systems architecture note into a rigorous **Informa
 2. *Embodied Carbon & Lifecycle Extension:* How does extending depreciated edge hardware by 3–5 years compare in **combined embodied carbon + operational joules-per-decision** against provisioning new datacenter GPU capacity? (Direct alignment with DOE & NSF Circular IT / Sustainable Computing priorities.)
 
 - **Setup:** Benchmark identical `tev1:0.8b` (`Q4_K_M` and `Q8_0`) workloads across four hardware tiers:
-  1. Orin NX (`node900–902`) — modern edge silicon baseline
-  2. Legacy Tegra (`node903`, Ubuntu 18.04 / kernel 4.9) — aged GPU edge tier
+  1. Planned Phase 2 Orin NX — modern edge silicon target
+  2. Verified 4× Jetson Nano 2GB (`node900–903`, Ubuntu 18.04 / L4T R32.7.6 / CUDA 10.2) — aged 2 GB edge tier (Ollama CPU fallback vs. CUDA 10.2 `llama.cpp` GPU offload)
   3. Depreciated CPU-only x86 mini-PC / Raspberry Pi — zero-GPU legacy baseline
-  4. Desktop GPU (`chonk` RX 9070 XT) — high-wattage reference
+  4. Desktop GPU (`chonk` RX 9070 XT) — high-wattage reference (`23 W` idle / `47–55 W` active)
 - **Metrics:** Tokens/sec, `p50`/`p95` latency, watts/decision, ECE calibration drift under `Q4_K_M` vs. `Q8_0`, estimated $\text{gCO}_2\text{e}$ per 10,000 decisions (operational + amortized embodied carbon), and net-positive viability threshold.
 
 ---
@@ -256,12 +257,12 @@ These experiments directly bridge the Jetson/Tev edge cluster with the **CU Denv
 
 ### Experiment 13 — The Legacy-Hardware Security Paradox (EOL-OS Worker Isolation — NSF SaTC)
 
-**Use Case & Hypothesis:** A security reviewer will immediately challenge placing an end-of-life OS device (`node903`, Ubuntu 18.04 / kernel 4.9) inside a safety/security gating plane. Rather than hiding this tension, we formalize and evaluate an **untrusted-OS / trusted-function** containment architecture so repurposing legacy hardware never expands the attack surface of the security gate itself.
+**Use Case & Hypothesis:** A security reviewer will immediately challenge placing end-of-life OS devices (the Jetson Nano 2GB fleet `node900–903`, Ubuntu 18.04 / L4T R32.7.6 / kernel `4.9.337-tegra`) inside a safety/security gating plane. Rather than hiding this tension, we formalize and evaluate an **untrusted-OS / trusted-function** containment architecture so repurposing legacy hardware never expands the attack surface of the security gate itself.
 
 - **Containment Architecture Under Test:**
-  1. **VLAN Micro-Segmentation & Zero Outbound Internet:** `node903` accepts inbound TCP `11434` exclusively from `chonk` (`10.10.8.60`) and drops all outbound LAN/WAN egress.
+  1. **VLAN Micro-Segmentation & Zero Outbound Internet:** Edge workers accept inbound TCP `11434` exclusively from `chonk` (`10.10.8.60`) and drop all outbound LAN/WAN egress.
   2. **Immutable Stateless Worker:** Read-only root filesystem (or ephemeral overlay), zero stored credentials/SSH keys/tokens, pure-function `/v1/systemone` inference only.
-  3. **Canary Cross-Verification:** Random audit sampling (e.g., 5% of `node903` decisions shadowed against Orin NX `node900–902`) to detect silent score tampering or model corruption on the legacy host.
+  3. **Canary Cross-Verification:** Random audit sampling (e.g., 5% of edge decisions shadowed against `chonk` or planned Phase 2 Orin NX reference nodes) to detect silent score tampering or model corruption on legacy hosts.
 - **Metrics:** Network lateral-movement surface (nmap/firewall audit), tamper-detection latency under simulated compromised-worker score skew, and overhead of canary shadow verification.
 
 ### Experiment 14 — Cost-Weighted Error Economics, Quantization Tail Drift & Multi-Step Agent DAG Reliability
@@ -343,11 +344,11 @@ evals/
     └── YYYY-MM-DD_<exp>.json       # Raw timestamped runs + LaTeX table generator
 ```
 
-### Immediate Priority: Minimal Empirical Pilot (Before Expanding Prose)
+### Next Priority: Scaling Beyond the Completed $N=60$ Empirical Pilot
 
-To turn the white paper and grant drafts from conceptual architectures into high-conviction empirical submissions for late-2026 / Q1 2027 funding cycles, run a **200–500 event anonymized OpenClaw replay pilot** across `node900–903` first to populate **three headline tables** before expanding narrative text:
+The initial $N=60$ empirical pilot (`evals/datasets/pilot_corpus.jsonl`, `evals/results/pilot_summary.json`, `evals/results/systems_metrics.json`) is complete across all four Jetson Nano 2GB nodes (`node900–903`). The next experimental sprint scales these preliminary measurements to publication-grade sample sizes for late-2026 / Q1 2027 funding cycles:
 
-1. **Headline Table 1 — Deflection Rate & Three-Zone Cost-Weighted Fidelity (Exp 0, 5 & 14):** Replay 200–500 anonymized real OpenClaw events (inbox headers, syslog lines, tool calls) to report deflection rate $d$, three-zone accuracy (`< 0.15`, `0.15–0.85`, `> 0.85`), and `Q4_K_M` vs. `Q8_0` ECE (`[2]`).
-2. **Headline Table 2 — Heterogeneous Latency & Escalation Tax Break-Even (Exp 1 & 9):** Compare Orin NX (`node900–902`) vs. legacy Tegra (`node903`) vs. `chonk` (`qwen3.6`) and Gemini Flash (~300–500 ms TTFT), explicitly computing $d_{\min} = T_1 / T_2$ and shared-prefill batching speedup ($k \in \{1, 2, 4, 8\}$).
-3. **Headline Table 3 — Context-Wakeup Economics, Prompt-Cache TTL & `chonk` VRAM Isolation (Exp 0, 2, 10 & 11):** Quantify avoided full-context turns (15k–60k tokens), `seconds_since_last_s2_call` vs. 5-minute prompt-cache TTL impact (`upstream_cache_read_tokens` vs. `upstream_cache_creation_tokens`), and eliminated `chonk` VRAM swaps / developer wait minutes.
-4. **Follow-On Security Sprint (Exp 7, 8 & 13):** Run the Tool-Safety Gate, Prompt-Injection Resistance, and `node903` Legacy-Hardware Containment audit — generating directly reusable preliminary results for **NSF SaTC** and **Google AI PSS**.
+1. **Scale Corpus ($N=60 \to 240\text{–}500$) & Calibration Tightening (Exp 0, 5 & 14):** Expand anonymized OpenClaw events across all six workflows to tighten confidence intervals on `0` false deflections, `ECE = 0.1052`, `Brier = 0.0973`, and `Q4_K_M` vs. `Q8_0` calibration drift (`[2]`).
+2. **GPU-Offload & Phase 2 Orin NX Hardware Viability Frontier (Exp 1, 9 & 12):** Benchmark CUDA 10.2 `llama.cpp` Maxwell GPU offload on Nano 2GB alongside planned Phase 2 Orin NX NVMe nodes vs. `chonk` (`qwen3.5:9b`) and cloud APIs to cross the synchronous $d_{\min} = T_1 / T_2$ break-even boundary.
+3. **Domain Fine-Tuning on Low-Deflection Workflows (Exp 11):** Run a \$0 CURC Alpine or ~\$17 domain fine-tune targeting `memory_compaction` (`0%` zero-shot deflection) and `tool_safety_gate` (`10%` zero-shot deflection) while maintaining `0` false deflections.
+4. **Follow-On Security Sprint (Exp 7, 8 & 13):** Run the Tool-Safety Gate, Prompt-Injection Resistance, and Nano 2GB Legacy-Hardware Containment audit — generating directly reusable preliminary results for **NSF SaTC** and **Google AI PSS**.
