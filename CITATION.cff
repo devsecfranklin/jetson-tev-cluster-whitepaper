@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this white paper, experimental protocol, or benchmark datasets, please cite it as below."
+type: report
+title: "Edge-Accelerated Heuristic Triage: Operating Tev Decision Models on an NVIDIA Jetson Cluster"
+version: "1.2-draft"
+date-released: "2026-12-02"
+authors:
+  - family-names: "Diaz"
+    given-names: "Franklin E."
+    orcid: "https://orcid.org/0000-0003-4586-8500"
+    affiliation: "University of Colorado Denver (Business School, Information Systems) & Bitsmasher Lab"
+    email: "franklin.diaz@ucdenver.edu"
+repository-code: "https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper"
+license: "MIT"
+keywords:
+  - "Edge AI"
+  - "NVIDIA Jetson"
+  - "Tev Decision Models"
+  - "Jev Protocol"
+  - "OpenClaw"
+  - "Dual-Tier Cognitive Architecture"
+  - "AI Systems Economics"
+  - "Circular IT"
+abstract: >-
+  Deployment and paired A/B evaluation of a 4-node NVIDIA Jetson edge cluster
+  (node900-node903) running sub-1B Tev decision models (tev1:0.8b) via the Jev
+  /v1/systemone protocol in front of System 2 ("Step 2") workstation and cloud
+  models. Evaluates end-to-end task-completion latency, Escalation Tax break-even
+  (d > T1/T2), context-wakeup ROI, prompt-cache TTL drift, legacy-hardware
+  containment, and the Hardware Viability Frontier for circular IT.

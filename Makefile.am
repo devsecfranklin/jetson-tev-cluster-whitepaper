@@ -22,11 +22,13 @@ EXTRA_DIST = \
 	results/README.md \
 	jetson-tev-cluster-whitepaper.md \
 	EXPERIMENTS-AND-USE-CASES.md \
+	llms.txt \
+	CITATION.cff \
 	README.md \
 	bootstrap.sh \
 	aclocal/latex-m4
 
-.PHONY: paper check-log preview watch clean-aux mrproper help
+.PHONY: paper check-log preview watch sanitize-check clean-aux mrproper help
 
 all-local: $(PDF_OUT)
 
@@ -36,6 +38,24 @@ paper: $(PDF_OUT)
 
 $(PDF_OUT): $(TEX_SRC) $(BIB_SRC) $(DATA_CSV)
 	$(LATEXMK) $(LATEXMK_FLAGS) $(TEX_SRC)
+
+html-local:
+	@if [ -z "$(PANDOC)" ]; then \
+		echo "Error: pandoc was not found during ./configure." >&2; \
+		exit 1; \
+	fi
+	@mkdir -p build
+	$(PANDOC) --standalone --mathjax --bibliography=$(BIB_SRC) $(PAPER).md -o build/$(PAPER).html
+	@echo "Generated semantic HTML5 in build/$(PAPER).html"
+
+sanitize-check:
+	@echo "Checking $(TEX_SRC) for stray TODO/FIXME/XXX draft comments..."
+	@if grep -niE '%.*\b(TODO|FIXME|XXX|HACK)\b' $(TEX_SRC); then \
+		echo "Found stray draft comments above; review before public/arXiv release."; \
+		exit 1; \
+	else \
+		echo "Clean source: no stray TODO/FIXME/XXX comments in $(TEX_SRC)."; \
+	fi
 
 check-log: $(PDF_OUT)
 	@echo "Checking $(LOG_OUT) for warnings, overfull/underfull boxes, and errors..."
@@ -74,10 +94,12 @@ maintainer-clean-local:
 
 help:
 	@echo "Available targets:"
-	@echo "  make / make paper  - Compile $(PDF_OUT) via latexmk (pdflatex + bibtex)"
-	@echo "  make check-log     - Scan $(LOG_OUT) for warnings, overfull boxes, and errors"
-	@echo "  make preview       - Render $(PDF_OUT) pages to 150 DPI PNGs in $(PREVIEW_DIR)/"
-	@echo "  make watch         - Continuous compilation on save (latexmk -pvc)"
-	@echo "  make clean-aux     - Remove LaTeX auxiliary files while keeping $(PDF_OUT)"
-	@echo "  make clean         - Remove auxiliary files and preview images (keeps $(PDF_OUT))"
-	@echo "  make mrproper      - Remove all build artifacts including $(PDF_OUT)"
+	@echo "  make / make paper    - Compile $(PDF_OUT) via latexmk (pdflatex + bibtex)"
+	@echo "  make check-log       - Scan $(LOG_OUT) for warnings, overfull boxes, and errors"
+	@echo "  make preview         - Render $(PDF_OUT) pages to 150 DPI PNGs in $(PREVIEW_DIR)/"
+	@echo "  make html            - Export semantic HTML5 via pandoc (if installed)"
+	@echo "  make sanitize-check  - Check $(TEX_SRC) for stray TODO/FIXME draft comments"
+	@echo "  make watch           - Continuous compilation on save (latexmk -pvc)"
+	@echo "  make clean-aux       - Remove LaTeX auxiliary files while keeping $(PDF_OUT)"
+	@echo "  make clean           - Remove auxiliary files and preview images (keeps $(PDF_OUT))"
+	@echo "  make mrproper        - Remove all build artifacts including $(PDF_OUT)"

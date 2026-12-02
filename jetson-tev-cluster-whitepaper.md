@@ -1,3 +1,31 @@
+---
+title: "Edge-Accelerated Heuristic Triage: Operating Tev Decision Models on an NVIDIA Jetson Cluster"
+author: "Franklin E. Diaz"
+orcid: "0000-0003-4586-8500"
+affiliation: "University of Colorado Denver (Business School, Information Systems) & Bitsmasher Lab"
+email:
+  - "franklin.diaz@ucdenver.edu"
+  - "franklin@bitsmasher.net"
+date: "2026-12-02"
+version: "1.2-draft"
+status: "Working Draft"
+keywords:
+  - "Edge AI"
+  - "NVIDIA Jetson"
+  - "Tev Decision Models"
+  - "Jev Protocol"
+  - "OpenClaw"
+  - "Dual-Tier Cognitive Architecture"
+  - "AI Systems Economics"
+  - "Circular IT"
+canonical_pdf: "jetson-tev-cluster-whitepaper.pdf"
+canonical_tex: "jetson-tev-cluster-whitepaper.tex"
+data_files:
+  - "results/task_completion_times.csv"
+bibtex: "mybib.bib"
+repository: "https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper"
+---
+
 # Edge-Accelerated Heuristic Triage: Operating Tev Decision Models on an NVIDIA Jetson Cluster
 
 **University of Colorado Denver & Bitsmasher Lab Technical White Paper**  
@@ -7,6 +35,16 @@
 **Date:** December 2, 2026  
 **Status:** Working Draft (v1.2-draft)  
 **Repository:** `https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper`  
+
+---
+
+## Structured Summary (Machine-Readable Overview)
+
+- **Problem:** Routing routine agent triage, safety checks, and filtering through heavyweight System 2 ("Step 2") models (14B+ local or metered cloud) causes desktop VRAM fragmentation, multi-second latency, unnecessary cloud spend, and high capital barriers during DRAM/GPU scarcity.
+- **Architecture:** A 4-node NVIDIA Jetson edge cluster (`node900`–`node903`, `10.10.12.90`–`93:11434`) running sub-1 GB `tev1:0.8b` decision models via the Jev `/v1/systemone` protocol (`noul` / `choice`, `output_tokens: 0`)—plus optional `nomic-embed-text` specialization on `node902`—in front of `chonk` (`10.10.8.60`, RX 9070 XT 16 GB) and cloud Step 2 models.
+- **Core Hypothesis & Break-Even Equation:** In a paired A/B evaluation (**WITH `tev1` + Step 2** vs. **WITHOUT `tev1` / Step 2 only**), adding System 1 gating reduces mean task-completion time iff $T_{\text{with}} = T_1 + (1 - d)\,T_2 < T_2 \iff d > T_1 / T_2$, while saving full-context wake-ups (15k–60k tokens) subject to prompt-cache TTL and SRE maintenance trade-offs.
+- **Data & Reproducibility Artifacts:** Canonical Markdown twin (`jetson-tev-cluster-whitepaper.md`), CSV-driven `pgfplots` inputs (`results/task_completion_times.csv`), full experimental protocol (`EXPERIMENTS-AND-USE-CASES.md`, Exps 0–14), and BibTeX (`mybib.bib`).
+- **Limitations & Broader Impacts:** Empirical pilot tables are pending live benchmark runs; repurposing EOL hardware (`node903`, Ubuntu 18.04) requires strict untrusted-OS / trusted-function isolation, establishing a Hardware Viability Frontier that democratizes private agentic AI while reducing e-waste and embodied carbon.
 
 ---
 
@@ -30,30 +68,27 @@ This white paper documents the hardware topology, communication protocols, opera
 
 The Jetson cluster consists of four dedicated edge compute nodes (`node900`, `node901`, `node902`, and `node903`) residing on the lab's isolated management subnet (`10.10.12.0/24`). These four nodes operate directly in conjunction with the **OpenClaw orchestration instance** running on the primary workstation host **`chonk`** (`10.10.8.60`), which manages System 2 deliberation, local storage exports, and stateless request routing to the edge tier.
 
-```
-                  ┌──────────────────────────────────────────────┐
-                  │               chonk (10.10.8.60)             │
-                  │  OpenClaw Orchestrator & System 2 Host       │
-                  │  Radeon RX 9070 XT (16 GB) | Local Storage   │
-                  └──────────────────────┬───────────────────────┘
-                                         │  Stateless HTTP Round-Robin
-                                         │  (POST :11434/v1/systemone)
-                                         ▼
-                          [ Edge Subnet: 10.10.12.0/24 ]
-                                         │
-          ┌──────────────────┬───────────┴──────────┬──────────────────┐
-          │                  │                      │                  │
-          ▼                  ▼                      ▼                  ▼
- ┌─────────────────┐ ┌─────────────────┐  ┌─────────────────┐ ┌─────────────────┐
- │     node900     │ │     node901     │  │     node902     │ │     node903     │
- │  jetson-node01  │ │  jetson-node02  │  │  jetson-node03  │ │  jetson-node04  │
- │ Jetson Orin NX  │ │ Jetson Orin NX  │  │ Jetson Orin NX  │ │  NVIDIA Tegra   │
- │  10.10.12.90    │ │  10.10.12.91    │  │  10.10.12.92    │ │  10.10.12.93    │
- └────────┬────────┘ └────────┬────────┘  └────────┬────────┘ └────────┬────────┘
-          └───────────────────┴──────────┬─────────┴───────────────────┘
-                                         ▼
-                           Ollama Edge Inference Pool
-                            (:11434/v1/systemone)
+```mermaid
+flowchart TB
+    chonk["chonk (10.10.8.60)<br/>OpenClaw Orchestrator &amp; System 2 Host<br/>Radeon RX 9070 XT (16 GB) | Local Storage"]
+    subnet["Edge Subnet: 10.10.12.0/24<br/>POST :11434/v1/systemone &amp; /api/embed"]
+
+    n900["node900 (jetson-node01)<br/>Jetson Orin NX | 10.10.12.90<br/>tev1:0.8b"]
+    n901["node901 (jetson-node02)<br/>Jetson Orin NX | 10.10.12.91<br/>tev1:0.8b"]
+    n902["node902 (jetson-node03)<br/>Jetson Orin NX | 10.10.12.92<br/>tev1:0.8b / nomic-embed-text"]
+    n903["node903 (jetson-node04)<br/>NVIDIA Tegra (EOL-OS Isolated) | 10.10.12.93<br/>tev1:0.8b"]
+
+    pool["Ollama Edge Inference Pool<br/>(Homogeneous Round-Robin or Role-Specialized Shards)"]
+
+    chonk --> subnet
+    subnet --> n900
+    subnet --> n901
+    subnet --> n902
+    subnet --> n903
+    n900 --> pool
+    n901 --> pool
+    n902 --> pool
+    n903 --> pool
 ```
 
 ### 2.1 Hardware Specifications
@@ -167,14 +202,44 @@ Tev provides an instantaneous policy check before yielding execution to the agen
 During agent "dreaming" and memory flush cycles, hundreds of raw interaction traces are evaluated. Tev acts as an automated filter, ranking interaction candidates by durability value before promoting high-signal facts into long-term `MEMORY.md` registers.
 
 ### 4.4 Multi-Stage Opportunity & Recruiting Triage (`job_scout.py` + `jetson_scorer.py`)
-A high-volume, asynchronous production workload demonstrating **role-specialized heterogeneous execution** across all four Jetson nodes is the lab's automated opportunity-scouting pipeline, which filters thousands of public Applicant Tracking System (ATS) postings before invoking metered Step 2 frontier models for document tailoring:
+A high-volume, asynchronous production workload demonstrating **role-specialized heterogeneous execution** across all four Jetson nodes is the lab's end-to-end automated opportunity-scouting and application pipeline, which compresses thousands of noisy public Applicant Tracking System (ATS) postings into a high-signal shortlist before ever waking up metered Step 2 frontier models with multi-file ground-truth context:
 
-- **Stage 0 (Public ATS Ingestion — `job_scout.py`):** Polls unauthenticated JSON endpoints across Ashby, Greenhouse, Lever, Remotive, and Arbeitnow. In a representative production scan, ingestion retrieved **7,763 raw postings** (7,556 deduplicated), applying deterministic heuristics to isolate **320 qualified candidates** (13,939 public postings cached locally in `scouted_cache.json`).
-- **Stage 1a (Edge Embedding Pre-Filter — `node902`):** `node902` (`10.10.12.92`) serves `nomic-embed-text` (`keep_alive: "30m"`) to compute dense cosine similarity between each posting and a cached candidate capability profile.
-- **Stage 1b (Parallel Sharded `tev1:0.8b` Rubric — `node900`, `node901`, `node903`):** Rather than issuing six sequential evaluations, `jetson_scorer.py` fans out six structured `choice` questions in **three parallel two-question `/v1/systemone` shards** via `ThreadPoolExecutor` (`node900`: hard eligibility/disqualifier + logistics/constraints; `node901`: cloud security + telemetry scale; `node903`: AI agent systems + architecture leadership). Continuous 0–100 rubric scores are computed via **probability-weighted expectation** over each pillar's calibrated `choice` distribution (`strong=1.0`, `moderate=0.6`, `weak=0.2`, `none=0.0`), combined with a hard binary gate (`DISQUALIFY`) and three-tier routing (`APPLY ≥ 80`, `TAILOR 65–79`, `DEFER < 65`) at **zero generated output tokens** (`output_tokens: 0`).
-- **Stage 2 (Step 2 Escalation — `evaluator.py` via OpenRouter):** Only shortlisted `APPLY` and `TAILOR` candidates escalate to heavyweight cloud models with full multi-file LaTeX resume context for anti-hallucinatory verification and tailoring.
+```mermaid
+flowchart TD
+    S0["Stage 0: Public ATS Ingestion (job_scout.py on chonk)<br/>Ashby · Greenhouse · Lever · Remotive · Arbeitnow<br/>0.5s Pacing · Composite Dedupe · Zero-Token Pre-Flight"]
+    S1a["Stage 1a: Edge Embedding Filter (node902 · 10.10.12.92)<br/>nomic-embed-text → Cosine Similarity vs. Candidate Profile"]
+    S1b["Stage 1b: Parallel Sharded System 1 Triage (jetson_scorer.py)<br/>ThreadPoolExecutor(3) → /v1/systemone (tev1:0.8b, output_tokens: 0)<br/>node900: gate + logistics | node901: pillars 1-2 | node903: pillars 3-4"]
+    Gate{"3-Tier Routing + Binary Gate<br/>DISQUALIFY | DEFER (&lt;65) | TAILOR (65–79) | APPLY (≥80)"}
+    Drop["Dropped / Cached Locally<br/>(Zero Cloud LLM Token Burn)"]
+    S2["Stage 2: Workspace Scaffolding (--ingest)<br/>notes.txt · README.md · evaluation.json"]
+    S3["Stage 3: Step 2 Escalation &amp; Ground-Truth Tailoring (evaluator.py)<br/>Injects Canonical LaTeX Ground Truth · Strict Word Budgets"]
+    S4["Stage 4: Deterministic PDF Build &amp; Assertion<br/>Semantic HTML/CSS → Headless Chromium · Assert pages == 1"]
+    S5["Stage 5: Unidirectional Audit Ledger (sync_tracker.py)<br/>YAML SSOT → Statutory Metadata Audit · Staleness Alert · Atomic Sync"]
 
-**Straggler & Batching Takeaway:** Because the three parallel shards synchronize on a thread-pool barrier, wall-clock scoring latency per candidate is governed by $\max(T_{900}, T_{901}, T_{903})$—making this live production workload a zero-PII demonstration of both shared-prefill 2-question batching and the legacy `node903` straggler effect evaluated in Section 6, while logging per-node telemetry (`embed_ms`, `tev1_node_ms`, `wall_ms`).
+    S0 --> S1a --> S1b --> Gate
+    Gate -- "DEFER / DISQUALIFY" --> Drop
+    Gate -- "APPLY / TAILOR" --> S2 --> S3 --> S4 --> S5
+```
+
+- **Stage 0 (Public ATS Ingestion & Deterministic Pre-Flight — `job_scout.py`):** Polls unauthenticated JSON job-board APIs directly (Ashby, Greenhouse, Lever, Remotive, Arbeitnow) with `0.5s` pacing, exponential backoff on HTTP `429`/`503`, HTML/boilerplate stripping, and 30-day composite deduplication (`company::title::location` in `scouted_cache.json`). Zero-token Python heuristics drop clear non-matches (mandatory active clearances, out-of-corridor on-site roles, below-floor compensation bands, negative title keywords). In a representative production scan, ingestion compressed **7,763 raw postings → 7,556 deduplicated → 320 qualified candidates** (with **13,939** public postings cached locally).
+- **Stage 1a (Edge Embedding Pre-Filter — `node902`):** `node902` (`10.10.12.92:11434`) serves `nomic-embed-text` (`POST /api/embeddings`, `keep_alive: "30m"`) over the first 1,200 characters of each sanitized description, computing dense cosine similarity against a cached candidate capability profile and logging `embed_similarity` and `embed_ms`.
+- **Stage 1b (Parallel Sharded `tev1:0.8b` Rubric — `node900`, `node901`, `node903`):** Rather than issuing six sequential evaluations, `jetson_scorer.py` dispatches six structured `choice` questions (`state = description[:750]`) in **three concurrent two-question `/v1/systemone` shards** via `ThreadPoolExecutor(max_workers=3)` at **zero generated output tokens** (`output_tokens: 0`):
+
+  | Edge Node | Hardware | 2-Question Shared-Prefill Shard | Rubric Role / Weight |
+  | :--- | :--- | :--- | :--- |
+  | **`node900`** (`10.10.12.90`) | Jetson Orin NX | `clearance_blocker`, `location_comp_fit` | Hard binary gate + Pillar 5 (**15%**) |
+  | **`node901`** (`10.10.12.91`) | Jetson Orin NX | `cloud_security`, `telemetry_secops` | Pillar 1 (**25%**) + Pillar 2 (**20%**) |
+  | **`node903`** (`10.10.12.93`) | Legacy Tegra SoC | `ai_agents_stack`, `architecture_leadership` | Pillar 3 (**25%**) + Pillar 4 (**15%**) |
+
+  Instead of relying on brittle argmax labels, each 4-level pillar (`strong=1.0`, `moderate=0.6`, `weak=0.2`, `none=0.0`) computes a continuous 0–100 score via **probability-weighted expectation** over its calibrated `choice` distribution:
+
+  $$\text{Score} = \sum_{p=1}^{5} w_p \sum_{k \in \{\text{strong, moderate, weak, none}\}} v_k \cdot P_p(k)$$
+
+  combined with a hard binary override (`DISQUALIFY`) and three-tier routing (`APPLY ≥ 80`, `TAILOR 65–79`, `DEFER < 65`).
+- **Stage 2–3 (Workspace Scaffolding & Grounded Step 2 Escalation — `evaluator.py`):** Only shortlisted `APPLY`/`TAILOR` postings are scaffolded (`notes.txt`, `README.md`, `evaluation.json`) and escalated to heavyweight Step 2 models (e.g., via OpenRouter). Every Step 2 drafting/audit prompt injects canonical multi-file LaTeX ground truth (`load_ground_truth()`) to prevent hallucination and enforces strict preventative word budgets (400–450 words for a 1-page cover letter; 600–680 words for a 1-page tailored resume).
+- **Stage 4–5 (Deterministic PDF Verification & Audit Ledger — `sync_tracker.py`):** Tailored drafts compile from print-engineered HTML5/CSS via headless Chromium (`--print-to-pdf`) gated by a hard `pypdf`/`pdfinfo` assertion (`pages == 1`). Lifecycle state transitions (`draft → tailored → sent → interview/rejected`) write to an authoritative YAML ledger (`applications.yaml`), running automated statutory work-search metadata audits, 14-day staleness alerts, and atomic spreadsheet sync (`os.replace`).
+
+**Straggler & Reproducibility Takeaway:** Because the three parallel shards join on a thread-pool barrier, wall-clock scoring latency per candidate is governed by $\max(T_{900}, T_{901}, T_{903})$—making this live production workload a zero-PII demonstration of both shared-prefill 2-question batching and the legacy `node903` straggler effect evaluated in Section 6, while logging per-node telemetry (`embed_ms`, `tev1_node_ms`, `wall_ms`) directly in `evaluation.json`.
 
 ---
 

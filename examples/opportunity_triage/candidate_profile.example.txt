@@ -1,0 +1,5 @@
+Senior Cloud Security & AI Systems Architect (example anonymized capability profile):
+15+ years enterprise IT and cybersecurity; multi-cloud security architecture (AWS, GCP, Azure, OCI, IAM, KMS, zero-trust, Kubernetes security).
+High-throughput telemetry, SIEM/SOAR, detection-as-code, distributed logging, and SRE reliability engineering.
+AI/ML agentic workflows, runtime credential containment, model safety guardrails, MCP server authorization, and edge inference architecture.
+Location: US Remote or regional hybrid. No active government security clearance.

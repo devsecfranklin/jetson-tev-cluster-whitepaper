@@ -169,7 +169,7 @@
     pdftitle={Edge-Accelerated Heuristic Triage: Operating Tev Decision Models on an NVIDIA Jetson Cluster},
     pdfauthor={Franklin E. Diaz, University of Colorado Denver and Bitsmasher Lab},
     pdfsubject={University of Colorado Denver and Bitsmasher Lab Technical White Paper},
-    pdfkeywords={Edge AI, NVIDIA Jetson, Tev Decision Models, Jev Protocol, System 1, OpenClaw, Multi-Agent Systems}
+    pdfkeywords={Edge AI, NVIDIA Jetson, Tev Decision Models, Jev Protocol, System 1, OpenClaw, Dual-Tier Cognitive Architecture, AI Systems Economics, Circular IT}
 }
 
 %%% DOCUMENT METADATA MACROS %%%
@@ -487,16 +487,22 @@ During agent ``dreaming'' and memory flush cycles, hundreds of raw interaction t
 \subsection{Multi-Stage Opportunity Triage (\texttt{job\_scout.py} + \texttt{jetson\_scorer.py})}
 \label{sec:opp-triage}
 
-A high-volume, asynchronous production workload illustrating \textbf{role-specialized heterogeneous execution} across all four Jetson nodes is the lab's automated opportunity-scouting pipeline, which filters public Applicant Tracking System (ATS) feeds before invoking metered Step~2 frontier models for document tailoring:
+A high-volume, asynchronous production workload illustrating \textbf{role-specialized heterogeneous execution} across all four Jetson nodes is the lab's end-to-end opportunity-scouting and application pipeline, which compresses thousands of noisy public Applicant Tracking System (ATS) postings into a high-signal shortlist before waking up metered Step~2 frontier models with multi-file ground-truth context:
 
 \begin{itemize}
-    \item \textbf{Stage~0 (Public ATS Ingestion):} \code{job\_scout.py} polls unauthenticated JSON endpoints (Ashby, Greenhouse, Lever, Remotive, Arbeitnow); a representative production scan ingested $7{,}763$ raw postings ($7{,}556$ deduplicated) and applied deterministic heuristics to retain $320$ qualified candidates ($13{,}939$ public postings cached locally).
-    \item \textbf{Stage~1a (Edge Embeddings on \code{node902}):} \code{node902} (\code{10.10.12.92}) serves \code{nomic-embed-text} (\code{keep\_alive: "30m"}) to compute dense cosine similarity against a cached candidate capability profile.
-    \item \textbf{Stage~1b (Parallel Sharded \code{tev1:0.8b} on \code{node900}/\code{901}/\code{903}):} \code{jetson\_scorer.py} dispatches six structured \code{choice} rubric criteria as three parallel two-question \cpath{/v1/systemone} shards via \code{ThreadPoolExecutor} (hard eligibility/disqualifier gate + five weighted domain pillars). Continuous $0$--$100$ scores are computed via \emph{probability-weighted expectation} over calibrated \code{choice} distributions (\code{strong}$=1.0$, \code{moderate}$=0.6$, \code{weak}$=0.2$, \code{none}$=0.0$) at \code{output\_tokens}$=0$, routing postings into \code{DISQUALIFY}, \code{DEFER} ($<65$), \code{TAILOR} ($65$--$79$), or \code{APPLY} ($\ge 80$).
-    \item \textbf{Stage~2 (Step~2 Escalation):} Only shortlisted \code{APPLY}/\code{TAILOR} candidates wake up metered cloud Step~2 models (\code{evaluator.py} via OpenRouter) with full multi-file \LaTeX{} resume context for anti-hallucinatory verification and tailoring.
+    \item \textbf{Stage~0 (Public ATS Ingestion \& Zero-Token Pre-Flight):} \code{job\_scout.py} polls unauthenticated JSON endpoints (Ashby, Greenhouse, Lever, Remotive, Arbeitnow) with $0.5\,\text{s}$ pacing, exponential backoff on HTTP \code{429}/\code{503}, HTML/boilerplate stripping, and $30$-day composite deduplication (\code{scouted\_cache.json}). Fast Python heuristics drop clear non-matches (mandatory active clearances, out-of-corridor on-site roles, below-floor compensation bands, negative title keywords). A representative production scan compressed $7{,}763$ raw postings ($7{,}556$ deduplicated) to $320$ qualified candidates ($13{,}939$ public postings cached locally).
+    \item \textbf{Stage~1a (Edge Embeddings on \code{node902}):} \code{node902} (\code{10.10.12.92:11434}) serves \code{nomic-embed-text} (\code{keep\_alive: "30m"}) over the first $1{,}200$ characters of each sanitized description to compute dense cosine similarity against a cached candidate profile, logging \code{embed\_similarity} and \code{embed\_ms}.
+    \item \textbf{Stage~1b (Parallel Sharded \code{tev1:0.8b} on \code{node900}/\code{901}/\code{903}):} \code{jetson\_scorer.py} dispatches six structured \code{choice} criteria (\code{state} $=$ first $750$ characters) as three concurrent two-question \cpath{/v1/systemone} shards via \code{ThreadPoolExecutor(3)} at \code{output\_tokens}$=0$: \code{node900} (hard eligibility gate + Pillar~5, $15\%$), \code{node901} (Pillars~1--2: $25\% + 20\%$), and legacy \code{node903} (Pillars~3--4: $25\% + 15\%$). Continuous $0$--$100$ rubric scores are computed via \emph{probability-weighted expectation} over calibrated \code{choice} distributions ($v = [1.0, 0.6, 0.2, 0.0]$):
+    \begin{equation}
+        \text{Score} = \sum_{p=1}^{5} w_p \sum_{k \in \{\text{strong},\text{mod},\text{weak},\text{none}\}} v_k \, P_p(k),
+        \label{eq:ev-score}
+    \end{equation}
+    combined with a hard binary override (\code{DISQUALIFY}) and three-tier routing (\code{APPLY} $\ge 80$, \code{TAILOR} $65$--$79$, \code{DEFER} $<65$).
+    \item \textbf{Stage~2--3 (Scaffolding \& Grounded Step~2 Escalation):} Only shortlisted \code{APPLY}/\code{TAILOR} candidates are scaffolded (\code{notes.txt}, \code{README.md}, \code{evaluation.json}) and escalated to Step~2 models (\code{evaluator.py} via OpenRouter). Every drafting prompt injects canonical multi-file \LaTeX{} ground truth (\code{load\_ground\_truth()}) to prevent hallucination and enforces strict word budgets ($400$--$450$w cover letter; $600$--$680$w resume).
+    \item \textbf{Stage~4--5 (Deterministic PDF Assertion \& Audit Ledger):} Tailored drafts compile from print-engineered HTML5/CSS via headless Chromium (\code{-{}-print-to-pdf}) gated by a hard \code{pypdf}/\code{pdfinfo} assertion (\code{pages == 1}). Lifecycle transitions write unidirectionally to a YAML ledger (\code{applications.yaml}) with automated statutory work-search metadata audits, $14$-day staleness alerts, and atomic spreadsheet sync (\code{os.replace}).
 \end{itemize}
 
-\noindent\textbf{Straggler \& Batching Takeaway:} Because the three parallel shards synchronize on a thread-pool barrier, wall-clock scoring time per candidate is governed by $\max(T_{900}, T_{901}, T_{903})$---making this live workload a concrete, zero-PII demonstration of both shared-prefill $2$-question batching and the legacy \code{node903} straggler effect evaluated in Section~\ref{sec:results}.
+\noindent\textbf{Straggler \& Reproducibility Takeaway:} Because the three parallel shards synchronize on a thread-pool barrier, wall-clock scoring time per candidate is governed by $\max(T_{900}, T_{901}, T_{903})$---making this live workload a concrete, zero-PII demonstration of both shared-prefill $2$-question batching and the legacy \code{node903} straggler effect evaluated in Section~\ref{sec:results}, with per-node telemetry (\code{embed\_ms}, \code{tev1\_node\_ms}, \code{wall\_ms}) logged directly in \code{evaluation.json}.
 
 %%% SECTION 5 %%%
 \section{Security \& Privacy Advantages}

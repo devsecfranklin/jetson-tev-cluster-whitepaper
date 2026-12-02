@@ -1,0 +1,21 @@
+# Edge-Accelerated Heuristic Triage: Operating Tev Decision Models on an NVIDIA Jetson Cluster
+
+> Machine-readable index for LLMs and research agents. Prefer the canonical Markdown twin and raw CSV/BibTeX files over parsing the two-column print PDF.
+
+- **Author:** Franklin E. Diaz (University of Colorado Denver, Business School — Information Systems; Bitsmasher Lab)
+- **ORCID:** https://orcid.org/0000-0003-4586-8500
+- **Status:** Working Draft (`v1.2-draft`, December 2, 2026)
+- **Core Premise:** Paired A/B evaluation comparing **WITH `tev1:0.8b`** (System 1 edge gating on a 4-node NVIDIA Jetson cluster `node900`–`node903` via Jev `/v1/systemone`) vs. **WITHOUT `tev1`** (System 2 / "Step 2" workstation or cloud models alone) across task-completion time ($T_{\text{with}} = T_1 + (1-d)T_2 < T_2 \iff d > T_1/T_2$), context-wakeup economics, prompt-cache TTL drift, legacy-hardware containment, and the Hardware Viability Frontier.
+
+## Primary Machine-Readable Artifacts
+- [jetson-tev-cluster-whitepaper.md](jetson-tev-cluster-whitepaper.md): Canonical full-text Markdown white paper with YAML frontmatter, structured summary, Mermaid topology diagram, paired results tables, AI disclosure, and references.
+- [EXPERIMENTS-AND-USE-CASES.md](EXPERIMENTS-AND-USE-CASES.md): Complete experimental roadmap (Experiments 0–14), 6 production lab use cases (including ATS opportunity triage), telemetry schema (`decision_audit.jsonl`), and Minimal Empirical Pilot protocol.
+- [results/task_completion_times.csv](results/task_completion_times.csv): Raw CSV data table driving Figure 2(a) (`pgfplots`) for paired task-completion time (`without_tev_p50_ms`, `with_tev_p50_ms`, `without_tev_p95_ms`, `with_tev_p95_ms`, `deflection_pct`).
+- [results/README.md](results/README.md): Column-level schema documentation for `results/*.csv`.
+- [mybib.bib](mybib.bib): Complete BibTeX bibliography database (6 verified entries).
+- [CITATION.cff](CITATION.cff): Structured citation metadata (CFF 1.2.0).
+
+## Print Source & Build System
+- [jetson-tev-cluster-whitepaper.tex](jetson-tev-cluster-whitepaper.tex): Two-column LaTeX source (zero `--shell-escape`, `pgfplots` bound directly to `results/task_completion_times.csv`).
+- [jetson-tev-cluster-whitepaper.pdf](jetson-tev-cluster-whitepaper.pdf): Compiled human-readable PDF white paper.
+- [configure.ac](configure.ac) / [Makefile.am](Makefile.am) / [bootstrap.sh](bootstrap.sh): GNU Autotools build pipeline (`./bootstrap.sh && make`).

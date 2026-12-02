@@ -33,6 +33,11 @@ AS_IF([test -z "$PDFTOPPM"], [
   AC_MSG_WARN([pdftoppm not found; 'make preview' PNG rendering will be unavailable])
 ])
 
+AC_PATH_PROG([PANDOC], [pandoc])
+AS_IF([test -z "$PANDOC"], [
+  AC_MSG_NOTICE([pandoc not found; optional 'make html' export will be unavailable])
+])
+
 AC_CONFIG_FILES([
   Makefile
 ])
