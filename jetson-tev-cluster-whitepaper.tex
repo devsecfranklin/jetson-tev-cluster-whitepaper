@@ -142,7 +142,7 @@
 \rhead{\footnotesize\color{medgray}CU Denver \& Bitsmasher Lab Technical White Paper}
 \lfoot{\footnotesize\color{medgray}December 2, 2026}
 \cfoot{\footnotesize\color{medgray}\thepage}
-\rfoot{\footnotesize\color{medgray}Working Draft (v1.2-draft)}
+\rfoot{\footnotesize\color{medgray}Working Draft (v1.3-empirical)}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{lightgray}\leaders\hrule height \headrulewidth\hfill}}
@@ -152,7 +152,7 @@
     \fancyhf{}
     \lfoot{\footnotesize\color{medgray}December 2, 2026}
     \cfoot{\footnotesize\color{medgray}\thepage}
-    \rfoot{\footnotesize\color{medgray}Working Draft (v1.2-draft)}
+    \rfoot{\footnotesize\color{medgray}Working Draft (v1.3-empirical)}
     \renewcommand{\headrulewidth}{0pt}
     \renewcommand{\footrulewidth}{0.4pt}
     \renewcommand{\footrule}{\hbox to\headwidth{\color{lightgray}\leaders\hrule height \footrulewidth\hfill}}
@@ -233,7 +233,7 @@ This white paper documents the hardware topology, communication protocols, opera
 %%% SECTION 2 %%%
 \section{Cluster Topology \& Physical Infrastructure}
 
-The Jetson cluster consists of four dedicated edge compute nodes (\code{node900}, \code{node901}, \code{node902}, and \code{node903}) residing on the lab's isolated management subnet (\code{10.10.12.0/24}). These four nodes operate directly in conjunction with the \textbf{OpenClaw orchestration instance} running on the primary workstation host \textbf{\code{chonk}} (\code{10.10.8.60}), which manages System~2 deliberation, local storage exports, and stateless request routing to the edge tier. Figure~\ref{fig:topology} illustrates the logical and physical connectivity between \code{chonk} and the 4-node Jetson pool, while Table~\ref{tab:hardware} summarizes per-host hardware specifications.
+The Jetson cluster consists of four dedicated edge compute nodes (\code{node900}, \code{node901}, \code{node902}, and \code{node903}) residing on the lab's isolated management subnet (\code{10.10.12.0/21}). These four nodes operate directly in conjunction with the \textbf{OpenClaw orchestration instance} running on the primary workstation host \textbf{\code{chonk}} (\code{10.10.8.60}), which manages System~2 deliberation, local storage exports, and stateless request routing to the edge tier. Figure~\ref{fig:topology} illustrates the logical and physical connectivity between \code{chonk} and the 4-node Jetson pool, while Table~\ref{tab:hardware} summarizes per-host hardware specifications.
 
 %%% FULL-WIDTH FIGURE 1: TOPOLOGY DIAGRAM %%%
 \begin{figure*}[t]
@@ -270,7 +270,7 @@ The Jetson cluster consists of four dedicated edge compute nodes (\code{node900}
         };
 
         % Subnet Banner
-        \node[subnet, below=0.78cm of chonk] (subnet) {Edge Management Subnet: \texttt{10.10.12.0/24}};
+        \node[subnet, below=0.78cm of chonk] (subnet) {Edge Management Subnet: \texttt{10.10.12.0/21}};
 
         % Middle Row: 4 Jetson Nodes (node900 - node903)
         \node[compute, below=0.85cm of subnet, xshift=-5.85cm] (n900) {%
@@ -323,7 +323,7 @@ The Jetson cluster consists of four dedicated edge compute nodes (\code{node900}
         \draw[thick, color=darkblue!85] (n902.south) |- (ibus);
         \draw[link] (ibus) -- (ollama.north);
     \end{tikzpicture}
-    \caption{Physical and logical topology pairing the OpenClaw orchestration host \texttt{chonk} (\texttt{10.10.8.60}) with the 4-node NVIDIA Jetson edge cluster (\texttt{node900}--\texttt{node903}) on the isolated \texttt{10.10.12.0/24} management subnet.}
+    \caption{Physical and logical topology pairing the OpenClaw orchestration host \texttt{chonk} (\texttt{10.10.8.60}) with the 4-node NVIDIA Jetson edge cluster (\texttt{node900}--\texttt{node903}) on the isolated \texttt{10.10.12.0/21} management subnet.}
     \label{fig:topology}
 \end{figure*}
 

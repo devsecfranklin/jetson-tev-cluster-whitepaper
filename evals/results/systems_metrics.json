@@ -1,0 +1,83 @@
+{
+  "generated_at": "2026-12-02T17:24:56.747667+00:00",
+  "exp9_shared_prefill_batching": {
+    "k_1": {
+      "runs_ms": [
+        7982.9,
+        7862.5,
+        7872.5
+      ],
+      "median_ms": 7872.5,
+      "ms_per_question": 7872.5
+    },
+    "k_2": {
+      "runs_ms": [
+        11443.3,
+        11450.5,
+        11478.8
+      ],
+      "median_ms": 11450.5,
+      "ms_per_question": 5725.2,
+      "speedup_vs_sequential": 1.38
+    },
+    "k_4": {
+      "runs_ms": [
+        18578.9,
+        18499.5,
+        18544.9
+      ],
+      "median_ms": 18544.9,
+      "ms_per_question": 4636.2,
+      "speedup_vs_sequential": 1.7
+    }
+  },
+  "exp1_ats_4node_pipeline": {
+    "node902_embed_runs_ms": [
+      5368.3,
+      1047.6,
+      1090.9
+    ],
+    "node902_embed_median_ms": 1090.9,
+    "parallel_shard_runs": [
+      {
+        "per_node_ms": {
+          "node900": 13133.9,
+          "node901": 12827.6,
+          "node903": 17707.6
+        },
+        "barrier_wall_ms": 17708.6,
+        "straggler": "node903"
+      },
+      {
+        "per_node_ms": {
+          "node900": 13065.0,
+          "node901": 12781.5,
+          "node903": 17181.3
+        },
+        "barrier_wall_ms": 17182.1,
+        "straggler": "node903"
+      },
+      {
+        "per_node_ms": {
+          "node900": 14452.2,
+          "node901": 12773.9,
+          "node903": 16998.8
+        },
+        "barrier_wall_ms": 16999.6,
+        "straggler": "node903"
+      }
+    ],
+    "barrier_median_ms": 17182.1
+  },
+  "exp2_exp3_chonk_vram_power": {
+    "idle_vram_mb": 1447.1,
+    "idle_power_w": 23.0,
+    "warm_qwen35_9b_ms": 1601.9,
+    "active_9b_vram_mb": 7870.0,
+    "active_9b_power_w": 47.0,
+    "swap_to_14b_stall_ms": 2126.9,
+    "active_14b_vram_mb": 10686.4,
+    "active_14b_power_w": 55.0,
+    "swap_back_9b_stall_ms": 2039.1
+  }
+}
