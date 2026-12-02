@@ -341,17 +341,17 @@ The Jetson cluster consists of four dedicated edge compute nodes (\code{node900}
         \textbf{Node Identifier} & \textbf{Hardware Platform} & \textbf{Compute \& Memory Architecture} & \textbf{Primary Role} \\
         \midrule
         \textbf{\texttt{chonk}} (\texttt{10.10.8.60}) & Primary Developer Workstation & $16\,\text{GB}$ AMD Radeon RX 9070 XT GPU, local NVMe \& NFS storage exports & OpenClaw orchestrator, System~2 generative reasoning, and edge client router \\
-        \textbf{jetson-node01} (\texttt{node900}) & NVIDIA Jetson Orin NX & $16\,\text{GB}$ unified LPDDR5, Ampere GPU, 8-core ARMv8.2 & Primary System~1 inference worker (\texttt{10.10.12.90:11434}) \\
-        \textbf{jetson-node02} (\texttt{node901}) & NVIDIA Jetson Orin NX & $16\,\text{GB}$ unified LPDDR5, Ampere GPU, 8-core ARMv8.2 & Secondary System~1 inference worker (\texttt{10.10.12.91:11434}) \\
-        \textbf{jetson-node03} (\texttt{node902}) & NVIDIA Jetson Orin NX & $16\,\text{GB}$ (Upgrading to $32\,\text{GB}$), Ampere GPU & Inference worker \& telemetry collector (\texttt{10.10.12.92:11434}) \\
-        \textbf{jetson-node04} (\texttt{node903}) & NVIDIA Tegra SoC & \texttt{aarch64}, Ubuntu 18.04 LTS (kernel \texttt{4.9.337-tegra}), $60\,\text{GB}$ eMMC & Edge application runtime \& auxiliary decisioning (\texttt{10.10.12.93:11434}) \\
+        \textbf{jetson-node01} (\texttt{node900}) & NVIDIA Jetson Nano 2GB & $2\,\text{GB}$ unified LPDDR4, Volta GPU, Pascal architecture & Primary System~1 inference worker (\texttt{10.10.12.90:11434}) \\
+        \textbf{jetson-node02} (\texttt{node901}) & NVIDIA Jetson Nano 2GB & $2\,\text{GB}$ unified LPDDR4, Volta GPU, Pascal architecture & Secondary System~1 inference worker (\texttt{10.10.12.91:11434}) \\
+        \textbf{jetson-node03} (\texttt{node902}) & NVIDIA Jetson Nano 2GB & $2\,\text{GB}$ unified LPDDR4, Volta GPU, Pascal architecture & Inference worker \& telemetry collector (\texttt{10.10.12.92:11434}) \\
+        \textbf{jetson-node04} (\texttt{node903}) & NVIDIA Jetson Nano 2GB & $2\,\text{GB}$ unified LPDDR4, Volta GPU, Pascal architecture & Edge application runtime \& auxiliary decisioning (\texttt{10.10.12.93:11434}) \\
         \bottomrule
     \end{tabularx}
 \end{table*}
 
 \subsection{Hardware Specifications}
 
-The edge inference tier consists strictly of four NVIDIA Jetson nodes: three Jetson Orin~NX modules (\code{node900} through \code{node902}) paired with a Tegra SoC auxiliary worker (\code{node903}). All four edge workers operate in tandem with the OpenClaw orchestration instance running on \code{chonk} (\code{10.10.8.60}), which hosts primary System~2 generative models and workstation storage (Table~\ref{tab:hardware}).
+The edge inference tier consists strictly of four NVIDIA Jetson Nano 2GB modules (\code{node900} through \code{node903}). All four edge workers operate in tandem with the OpenClaw orchestration instance running on \code{chonk} (\code{10.10.8.60}), which hosts primary System~2 generative models and workstation storage (Table~\ref{tab:hardware}).
 
 \subsection{OpenClaw Integration, Storage \& Network Fabric}
 
