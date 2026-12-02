@@ -39,6 +39,9 @@
 \usepackage{caption}
 \usepackage{tikz}
 \usetikzlibrary{positioning, arrows.meta, shapes.geometric, fit, backgrounds, calc}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
 
 % House color palette (from template-latex/paper/preamble.tex)
 \definecolor{lightgray}{gray}{0.6}
@@ -137,9 +140,9 @@
 \fancyhf{}
 \lhead{\footnotesize\color{medgray}Edge-Accelerated Heuristic Triage: Tev on NVIDIA Jetson}
 \rhead{\footnotesize\color{medgray}CU Denver \& Bitsmasher Lab Technical White Paper}
-\lfoot{\footnotesize\color{medgray}November 30, 2026}
+\lfoot{\footnotesize\color{medgray}December 2, 2026}
 \cfoot{\footnotesize\color{medgray}\thepage}
-\rfoot{\footnotesize\color{medgray}Working Draft (v1.1-draft)}
+\rfoot{\footnotesize\color{medgray}Working Draft (v1.2-draft)}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{lightgray}\leaders\hrule height \headrulewidth\hfill}}
@@ -147,9 +150,9 @@
 
 \fancypagestyle{firstpage}{
     \fancyhf{}
-    \lfoot{\footnotesize\color{medgray}November 30, 2026}
+    \lfoot{\footnotesize\color{medgray}December 2, 2026}
     \cfoot{\footnotesize\color{medgray}\thepage}
-    \rfoot{\footnotesize\color{medgray}Working Draft (v1.1-draft)}
+    \rfoot{\footnotesize\color{medgray}Working Draft (v1.2-draft)}
     \renewcommand{\headrulewidth}{0pt}
     \renewcommand{\footrulewidth}{0.4pt}
     \renewcommand{\footrule}{\hbox to\headwidth{\color{lightgray}\leaders\hrule height \footrulewidth\hfill}}
@@ -189,16 +192,16 @@
         {\normalsize\bfseries Franklin E. Diaz\textsuperscript{1,2} \,and\, Bitsmasher Lab Research Engineering \& OpenClaw Agent Systems\textsuperscript{2}}\\[4pt]
         {\small \textsuperscript{1}Business School, Information Systems, University of Colorado Denver (Office: BUS 6204) \quad $\cdot$ \quad \textsuperscript{2}Bitsmasher Lab}\\[2pt]
         {\footnotesize\color{medgray} Principal Investigator: \href{mailto:franklin.diaz@ucdenver.edu}{franklin.diaz@ucdenver.edu} \,|\, \href{mailto:franklin@bitsmasher.net}{franklin@bitsmasher.net} \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0000-0003-4586-8500}{0000-0003-4586-8500}}\\[2pt]
-        {\footnotesize\color{medgray} Date: November 30, 2026 \quad $\cdot$ \quad Status: Working Draft (v1.1-draft) \quad $\cdot$ \quad \href{https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper}{github.com/n0ctilucent/jetson-tev-cluster-whitepaper}}
+        {\footnotesize\color{medgray} Date: December 2, 2026 \quad $\cdot$ \quad Status: Working Draft (v1.2-draft) \quad $\cdot$ \quad \href{https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper}{github.com/n0ctilucent/jetson-tev-cluster-whitepaper}}
     \end{center}
     \vspace{4pt}
     \noindent\color{darkblue}\rule{\linewidth}{0.8pt}\color{black}
     \vspace{4pt}
     \begin{quote}
         \small
-        \noindent\textbf{\color{darkblue}Abstract---}High-frequency triage in local autonomous multi-agent environments creates severe VRAM contention, inference latency, and thermal overhead when routed through primary generative large language models ($14\text{B}+$ parameters). This white paper details the deployment of a 4-node NVIDIA Jetson edge cluster (\code{node900}--\code{node903}) operating specialized Tev decision models (\code{tev1:0.8b}) via the Jev \cpath{/v1/systemone} protocol in conjunction with an OpenClaw orchestration instance on the \code{chonk} workstation host. By establishing a Dual-Tier Cognitive Architecture separating sub-$100\,\text{ms}$, sub-$15\,\text{W}$ edge heuristic reflexes (System~1) from heavyweight workstation deliberation (System~2), the subsystem eliminates desktop GPU memory fragmentation, enforces deterministic typed outputs, and preserves air-gapped data privacy across the lab perimeter.
+        \noindent\textbf{\color{darkblue}Abstract---}High-frequency triage in local autonomous multi-agent environments creates severe VRAM contention, inference latency, and thermal overhead when routed through primary generative large language models ($14\text{B}+$ parameters). This white paper details the deployment of a 4-node NVIDIA Jetson edge cluster (\code{node900}--\code{node903}) operating specialized Tev decision models (\code{tev1:0.8b}) via the Jev \cpath{/v1/systemone} protocol in conjunction with an OpenClaw orchestration instance on the \code{chonk} workstation host. By establishing a Dual-Tier Cognitive Architecture separating sub-$100\,\text{ms}$, sub-$15\,\text{W}$ edge heuristic reflexes (System~1) from heavyweight workstation or cloud deliberation (System~2 / ``Step~2''), the subsystem is designed to reduce end-to-end task-completion time, eliminate desktop GPU memory fragmentation, enforce deterministic typed outputs, and preserve air-gapped data privacy across the lab perimeter. We formalize a paired A/B evaluation comparing \textbf{WITH \code{tev1}} versus \textbf{WITHOUT \code{tev1}} across task-completion latency, deflection economics, prompt-cache TTL trade-offs, and legacy-hardware viability.
         \par\vspace{4pt}
-        \noindent\textbf{\color{darkblue}Keywords:} Edge AI, NVIDIA Jetson, Tev Decision Models, Jev Protocol, OpenClaw, Dual-Tier Cognitive Architecture, Multi-Agent Triage.
+        \noindent\textbf{\color{darkblue}Keywords:} Edge AI, NVIDIA Jetson, Tev Decision Models, Jev Protocol, OpenClaw, Dual-Tier Cognitive Architecture, Multi-Agent Triage, AI Systems Economics.
     \end{quote}
     \vspace{2pt}
     \noindent\color{lightgray}\rule{\linewidth}{0.5pt}\color{black}
@@ -221,10 +224,10 @@ To resolve this bottleneck, Bitsmasher Lab has deployed a dedicated \textbf{NVID
 
 \begin{itemize}
     \item \textbf{System~1 (Edge Heuristic Reflex):} Sub-$100\,\text{ms}$, low-power ($<15\,\text{W}/\text{node}$) distributed classification and probability scoring across edge nodes.
-    \item \textbf{System~2 (Workstation Deliberation):} Deep reasoning, code generation, and complex trajectory execution hosted on the primary workstation GPU or upstream cloud models.
+    \item \textbf{System~2 / ``Step~2'' (Workstation \& Cloud Deliberation):} Deep reasoning, code generation, and complex trajectory execution hosted on the primary workstation GPU (\code{qwen3.6}, \code{devstral-small-2} on \code{chonk}) or upstream cloud models (Gemini, Vertex AI, OpenRouter).
 \end{itemize}
 
-This white paper documents the hardware topology, communication protocols, operational workloads, privacy guarantees, and architectural roadmap of the Jetson/Tev subsystem.
+This white paper documents the hardware topology, communication protocols, operational workloads, privacy guarantees, paired \textbf{WITH vs.\ WITHOUT \code{tev1}} empirical evaluation framework (Section~\ref{sec:results}), and architectural roadmap of the Jetson/Tev subsystem.
 
 %%% SECTION 2 %%%
 \section{Cluster Topology \& Physical Infrastructure}
@@ -493,6 +496,174 @@ Deploying Tev models to dedicated on-premise edge silicon provides fundamental a
 \end{enumerate}
 
 %%% SECTION 6 %%%
+\section{Empirical Evaluation \& Results (WITH vs.\ WITHOUT \code{tev1})}
+\label{sec:results}
+
+\subsection{Experimental Premise \& Paired A/B Methodology}
+
+The core empirical premise of Project~Tev is a \textbf{paired A/B ablation} comparing identical OpenClaw agent workloads executed \textbf{WITHOUT \code{tev1}} versus \textbf{WITH \code{tev1}} in front of heavyweight System~2 (``Step~2'') models:
+
+\begin{itemize}
+    \item \textbf{Control Arm (WITHOUT \code{tev1} --- Step~2 Only):} Every triage, safety-gating, memory-compaction, telemetry-filtering, and complexity-routing prompt is dispatched directly to the configured Step~2 model---either locally on \code{chonk} (\code{qwen3.6}, \code{devstral-small-2}) or via upstream cloud APIs (Gemini, Vertex~AI, OpenRouter).
+    \item \textbf{Treatment Arm (WITH \code{tev1} --- System~1 + Step~2 Escalation):} Every decision first passes through \code{tev1:0.8b} (\cpath{POST /v1/systemone}) on \code{node900}--\code{node903} using cost-weighted three-zone routing~\cite{delaunay2026systemone} (Auto-Reject $< \tau_{\text{low}}$, Escalate $[\tau_{\text{low}}, \tau_{\text{high}}]$, Auto-Approve $> \tau_{\text{high}}$). The Step~2 model is invoked \emph{only} on escalated tasks.
+\end{itemize}
+
+Because every escalated task pays a double latency tax ($T_1 + T_2$) while deflected tasks pay only $T_1$, adding \code{tev1} reduces mean end-to-end time to task completion if and only if the deflection rate $d$ satisfies the \textbf{Escalation Tax Break-Even Condition}:
+\begin{equation}
+    T_{\text{with}} = T_1 + (1 - d)\,T_2 < T_2 \;\Longleftrightarrow\; d > \frac{T_1}{T_2}.
+    \label{eq:breakeven}
+\end{equation}
+
+\subsection{Task-Completion Time Comparison \& Break-Even Analysis}
+
+Figure~\ref{fig:task-completion} pairs the data-driven task-completion comparison chart (Panel~a, populated directly from \cpath{results/task\_completion\_times.csv} via \code{pgfplots}) with the closed-form analytical Escalation Tax break-even curves from Equation~\eqref{eq:breakeven} (Panel~b). Table~\ref{tab:results-latency} and Table~\ref{tab:results-economics} define the exact paired reporting schemas targeted by our initial $200$--$500$ event Minimal Empirical Pilot (see \code{EXPERIMENTS-AND-USE-CASES.md}).
+
+%%% FULL-WIDTH FIGURE 2: TASK COMPLETION TIMES & BREAK-EVEN %%%
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.485\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=\linewidth,
+    height=5.4cm,
+    bar width=7pt,
+    symbolic x coords={Inbox,Safety,Memory,Syslog,Routing},
+    xtick=data,
+    x tick label style={font=\scriptsize},
+    y tick label style={font=\scriptsize},
+    ylabel={\scriptsize Task Completion Time $p_{50}$ (ms)},
+    xlabel={\scriptsize OpenClaw Workload Category},
+    ymin=0,
+    ymax=3000,
+    ymajorgrids=true,
+    grid style={dashed, gray!35},
+    enlarge x limits=0.14,
+    legend style={
+        at={(0.5,1.04)},
+        anchor=south,
+        legend columns=2,
+        font=\scriptsize,
+        draw=gray!50,
+        fill=white
+    },
+    title style={font=\footnotesize\bfseries, yshift=14pt},
+    title={(a) Time to Task Completion: WITHOUT vs.\ WITH \texttt{tev1}}
+]
+\addplot[fill=medgray!75, draw=black!70]
+    table [x=label, y=without_tev_p50_ms, col sep=comma] {results/task_completion_times.csv};
+\addplot[fill=myblue!85, draw=darkblue]
+    table [x=label, y=with_tev_p50_ms, col sep=comma] {results/task_completion_times.csv};
+\legend{Without \texttt{tev1} (Step 2), With \texttt{tev1} + Step 2}
+\node[
+    draw=darkblue!70,
+    fill=whitesmoke,
+    rounded corners=2pt,
+    align=center,
+    font=\scriptsize\bfseries\color{darkblue},
+    inner sep=5pt
+] at (rel axis cs:0.5,0.52) {PILOT DATA PENDING\\[-1pt]{\normalfont\tiny Populate \texttt{results/task\_completion\_times.csv} \& run \texttt{make}}};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=\linewidth,
+    height=5.4cm,
+    domain=0:100,
+    samples=60,
+    xmin=0, xmax=100,
+    ymin=0, ymax=1.55,
+    x tick label style={font=\scriptsize},
+    y tick label style={font=\scriptsize},
+    xlabel={\scriptsize Callout Deflection Rate $d$ (\%)},
+    ylabel={\scriptsize Net Time Ratio $T_{\text{with}} / T_2$},
+    grid=both,
+    grid style={dashed, gray!30},
+    legend style={
+        at={(0.5,1.04)},
+        anchor=south,
+        legend columns=2,
+        font=\tiny,
+        draw=gray!50,
+        fill=white
+    },
+    title style={font=\footnotesize\bfseries, yshift=16pt},
+    title={(b) Analytical Escalation-Tax Break-Even ($T_{\text{with}}/T_2$)}
+]
+\addplot[thick, darkblue] {0.03 + (1 - x/100)};
+\addplot[thick, myblue, densely dashed] {0.15 + (1 - x/100)};
+\addplot[thick, orange!85!black, dashdotted] {0.35 + (1 - x/100)};
+\addplot[thick, red!75!black, dotted] {1.0};
+\legend{Orin NX / Local S2 ($0.03$), Orin NX / Flash ($0.15$), \texttt{node903} / Flash ($0.35$), Break-Even ($1.0\times$)}
+\node[font=\tiny\bfseries\color{codegreen}, align=left] at (axis cs:72,0.34) {Net Time Saved\\($T_{\text{with}} < T_2$)};
+\node[font=\tiny\bfseries\color{red!70!black}, align=left] at (axis cs:22,1.34) {Latency Penalty\\($T_{\text{with}} > T_2$)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Paired evaluation of \code{tev1:0.8b} + Step~2 versus Step~2 alone. \textbf{(a)} Data-driven grouped bar chart bound directly to \cpath{results/task\_completion\_times.csv} (awaiting empirical pilot measurements; zero synthetic data plotted). \textbf{(b)} Exact analytical Escalation-Tax model ($T_{\text{with}}/T_2 = T_1/T_2 + (1-d)$) showing the minimum deflection rate $d_{\min} = T_1/T_2$ required for \code{tev1} to be net time-positive against local \code{chonk} Step~2 ($T_1/T_2 \approx 0.03$) versus fast cloud models such as Gemini Flash ($T_1/T_2 \approx 0.15$ on Orin~NX, $\approx 0.35$ on legacy \code{node903}).}
+\label{fig:task-completion}
+\end{figure*}
+
+%%% FULL-WIDTH TABLE 2: TASK COMPLETION & DEFLECTION %%%
+\begin{table*}[t]
+\centering
+\caption{Paired A/B Evaluation Results Schema: Task-Completion Time, Callout Deflection, and Three-Zone Fidelity (WITHOUT \code{tev1} vs.\ WITH \code{tev1} + Step~2). Entries marked ``---'' await population from the $200$--$500$ event OpenClaw replay pilot.}
+\label{tab:results-latency}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l c c c c c c c}
+\toprule
+\rowcolor{darkblue!12}
+Workload Category & Mode & Calls (No $\to$ With) & Deflection $d$ & $p_{50}$ Time (No $\to$ With) & $p_{95}$ Time (No $\to$ With) & Net Time $\Delta$ & 3-Zone Fidelity \\
+\midrule
+Inbox / Document Triage      & Async & --- & --- & --- & --- & --- & --- \\
+Tool-Execution Safety Gate   & Sync  & --- & --- & --- & --- & --- & --- \\
+Memory Compaction            & Async & --- & --- & --- & --- & --- & --- \\
+Syslog / Telemetry Filtering & Async & --- & --- & --- & --- & --- & --- \\
+Complexity Routing           & Sync  & --- & --- & --- & --- & --- & --- \\
+\midrule
+\textbf{Total / Weighted Mean} & --- & --- & --- & --- & --- & --- & --- \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+%%% FULL-WIDTH TABLE 3: ECONOMIC, CACHE-TTL & VRAM IMPACT %%%
+\begin{table*}[t]
+\centering
+\caption{Systems Economics \& Resource Impact Schema: Context-Wakeup Avoidance, Prompt-Cache TTL Drift, Workstation VRAM Isolation (\code{chonk}), and Annualized TCO Comparison.}
+\label{tab:results-economics}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l c c c X}
+\toprule
+\rowcolor{darkblue!12}
+Evaluation Dimension & Step~2 Only (No \code{tev1}) & With \code{tev1} + Step~2 & Delta ($\Delta$) & Measurement Source / Economic Lever \\
+\midrule
+Full-Context Wake-Ups ($15\text{k}$--$60\text{k}$ tok) & --- & --- & --- & \cpath{decision\_audit.jsonl} (\cpath{context\_tokens\_avoided}) \\
+Upstream Prompt-Cache Hit Rate (\%) & --- & --- & --- & Cache-TTL drift (\cpath{seconds\_since\_last\_s2\_call} vs.\ $5\,\text{min}$) \\
+\code{chonk} VRAM Swaps / KV Evictions & --- & --- & --- & \code{rocm-smi} + reclaimed developer wait min/wk \\
+Energy per 1,000 Decisions (kJ) & --- & --- & --- & \code{tegrastats} vs.\ \code{chonk} board power ($\sim$\$50--\$80/yr) \\
+SRE Maintenance \& Fine-Tune Cost & \$0 local & --- & --- & MTBI labor hrs + \$0 CURC / $\sim$\$17 fine-tune~\cite{elmghari2026jev,together2026tev1} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Key Analytical Questions Evaluated by Pilot Data}
+
+Once populated via \code{evals/}, the paired measurements in Figure~\ref{fig:task-completion} and Tables~\ref{tab:results-latency}--\ref{tab:results-economics} directly resolve three decision-economics hypotheses:
+
+\begin{enumerate}
+    \item \textbf{Synchronous vs.\ Asynchronous Latency Regimes:} Panel~(b) of Figure~\ref{fig:task-completion} shows that against local $2.5\,\text{s}$ Step~2 models on \code{chonk}, \code{tev1} becomes net time-positive at $d > 3\%$, whereas routing synchronous tasks through legacy \code{node903} against a $500\,\text{ms}$ cloud Flash endpoint requires $d > 35\%$ (unless mitigated by latency-weighted routing, hedged requests, or shared-prefill batching of $k \in \{2,4,8\}$ rubric checks).
+    \item \textbf{Context-Wakeup ROI vs.\ Prompt-Cache TTL Expiration:} Deflecting routine OpenClaw events avoids $15\text{k}$--$60\text{k}$ token full-context turns~\cite{atnagulov2026openclaw}, but stretching inter-escalation intervals past $\sim 5$-minute prompt-cache TTLs can trigger cache-miss prefill penalties on escalated turns; logging \cpath{upstream\_cache\_read\_tokens} and \cpath{upstream\_cache\_creation\_tokens} captures the true net USD delta.
+    \item \textbf{Multi-Step Reliability \& Hardware Viability Floor:} Stratifying three-zone calibration~\cite{delaunay2026systemone} across \code{Q4\_K\_M} vs.\ \code{Q8\_0} and multi-step agent DAG depth~\cite{wang2026temporal} distinguishes stateless ingress gates safe for $0.8\text{B}$ deflection from mid-loop/egress actions requiring Step~2 verification.
+\end{enumerate}
+
+%%% SECTION 7 %%%
 \section{Current Limitations \& Roadmap}
 
 \subsection{Known Constraints}

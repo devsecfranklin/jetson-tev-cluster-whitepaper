@@ -7,6 +7,7 @@ ACLOCAL_AMFLAGS = -I aclocal/latex-m4
 PAPER         = jetson-tev-cluster-whitepaper
 TEX_SRC       = $(PAPER).tex
 BIB_SRC       = mybib.bib
+DATA_CSV      = results/task_completion_times.csv
 PDF_OUT       = $(PAPER).pdf
 LOG_OUT       = $(PAPER).log
 PREVIEW_DIR   = build/preview
@@ -17,6 +18,8 @@ LATEXMK_FLAGS = -pdf -file-line-error -interaction=nonstopmode -synctex=1
 EXTRA_DIST = \
 	$(TEX_SRC) \
 	$(BIB_SRC) \
+	$(DATA_CSV) \
+	results/README.md \
 	jetson-tev-cluster-whitepaper.md \
 	EXPERIMENTS-AND-USE-CASES.md \
 	README.md \
@@ -31,7 +34,7 @@ pdf-local: $(PDF_OUT)
 
 paper: $(PDF_OUT)
 
-$(PDF_OUT): $(TEX_SRC) $(BIB_SRC)
+$(PDF_OUT): $(TEX_SRC) $(BIB_SRC) $(DATA_CSV)
 	$(LATEXMK) $(LATEXMK_FLAGS) $(TEX_SRC)
 
 check-log: $(PDF_OUT)

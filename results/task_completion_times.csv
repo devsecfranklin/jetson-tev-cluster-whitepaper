@@ -1,0 +1,6 @@
+workflow,label,mode,without_tev_p50_ms,with_tev_p50_ms,without_tev_p95_ms,with_tev_p95_ms,deflection_pct
+inbox_triage,Inbox,async,0,0,0,0,0
+tool_safety_gate,Safety,sync,0,0,0,0,0
+memory_compaction,Memory,async,0,0,0,0,0
+syslog_filtering,Syslog,async,0,0,0,0,0
+complexity_routing,Routing,sync,0,0,0,0,0

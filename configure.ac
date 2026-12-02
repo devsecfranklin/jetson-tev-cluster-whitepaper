@@ -17,6 +17,10 @@ AC_PROG_KPSEWHICH
 AC_LATEX_CLASS_ARTICLE
 AC_LATEX_PACKAGE_AMSMATH
 AC_LATEX_PACKAGE_FONTENC
+AC_LATEX_PACKAGE([pgfplots], [article], [pgfplots])
+AS_IF([test "x$pgfplots" = "xno"], [
+  AC_MSG_ERROR([LaTeX package pgfplots is required to render the Results graphs])
+])
 
 dnl Build automation and visual QA utilities (per n0ctilucent/latex-tips)
 AC_PATH_PROG([LATEXMK], [latexmk])

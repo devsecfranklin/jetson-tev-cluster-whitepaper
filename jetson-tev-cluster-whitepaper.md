@@ -4,8 +4,8 @@
 **Principal Investigator / Author:** Franklin E. Diaz (Adjunct Faculty, Information Systems, Business School, University of Colorado Denver; Bitsmasher Lab) — ORCID: `0000-0003-4586-8500`  
 **Contact:** `franklin.diaz@ucdenver.edu` / `franklin@bitsmasher.net`  
 **Engineering Contributors:** Bitsmasher Lab Research Engineering & OpenClaw Agent Systems  
-**Date:** November 30, 2026  
-**Status:** Working Draft (v1.1-draft)  
+**Date:** December 2, 2026  
+**Status:** Working Draft (v1.2-draft)  
 **Repository:** `https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper`  
 
 ---
@@ -19,9 +19,9 @@ As local autonomous multi-agent environments scale in complexity, high-frequency
 
 To resolve this bottleneck, Bitsmasher Lab has deployed a dedicated **NVIDIA Jetson edge cluster** running specialized **Tev decision models** (`tev1:0.8b`). Operating via the **Jev `/v1/systemone` protocol**, this infrastructure establishes a **Dual-Tier Cognitive Architecture**:
 - **System 1 (Edge Heuristic Reflex):** Sub-100ms, low-power (<15W/node) distributed classification and probability scoring across edge nodes.
-- **System 2 (Workstation Deliberation):** Deep reasoning, code generation, and complex trajectory execution hosted on the primary workstation GPU or upstream cloud models.
+- **System 2 / "Step 2" (Workstation & Cloud Deliberation):** Deep reasoning, code generation, and complex trajectory execution hosted on the primary workstation GPU (`qwen3.6`, `devstral-small-2` on `chonk`) or upstream cloud models (Gemini, Vertex AI, OpenRouter).
 
-This white paper documents the hardware topology, communication protocols, operational workloads, privacy guarantees, and architectural roadmap of the Jetson/Tev subsystem.
+This white paper documents the hardware topology, communication protocols, operational workloads, privacy guarantees, paired **WITH vs. WITHOUT `tev1`** empirical evaluation framework (Section 6), and architectural roadmap of the Jetson/Tev subsystem.
 
 ---
 
@@ -178,14 +178,64 @@ Deploying Tev models to dedicated on-premise edge silicon provides fundamental a
 
 ---
 
-## 6. Current Limitations & Roadmap
+## 6. Empirical Evaluation & Results (WITH vs. WITHOUT `tev1`)
 
-### 6.1 Known Constraints
+### 6.1 Experimental Premise & Paired A/B Methodology
+
+The core empirical premise of Project Tev is a **paired A/B ablation** comparing identical OpenClaw agent workloads executed **WITHOUT `tev1`** versus **WITH `tev1`** in front of heavyweight System 2 ("Step 2") models:
+
+- **Control Arm (WITHOUT `tev1` — Step 2 Only):** Every triage, safety-gating, memory-compaction, telemetry-filtering, and complexity-routing prompt is dispatched directly to the configured Step 2 model—either locally on `chonk` (`qwen3.6`, `devstral-small-2`) or via upstream cloud APIs (Gemini, Vertex AI, OpenRouter).
+- **Treatment Arm (WITH `tev1` — System 1 + Step 2 Escalation):** Every decision first passes through `tev1:0.8b` (`POST /v1/systemone`) on `node900–903` using cost-weighted three-zone routing (`[2]`: Auto-Reject `< τ_low`, Escalate `[τ_low, τ_high]`, Auto-Approve `> τ_high`). The Step 2 model is invoked *only* on escalated tasks.
+
+Because every escalated task pays a double latency tax ($T_1 + T_2$) while deflected tasks pay only $T_1$, adding `tev1` reduces mean end-to-end time to task completion if and only if the deflection rate $d$ satisfies the **Escalation Tax Break-Even Condition**:
+
+$$T_{\text{with}} = T_1 + (1 - d)\,T_2 < T_2 \iff d > \frac{T_1}{T_2}$$
+
+### 6.2 Task-Completion Time Graphs & Data Binding
+
+The LaTeX build (`jetson-tev-cluster-whitepaper.tex`) renders **Figure 2** directly via `pgfplots` with two side-by-side panels:
+- **Panel (a) — Time to Task Completion (`p50` ms, WITHOUT `tev1` vs. WITH `tev1` + Step 2):** Data-driven grouped bar chart bound directly to `results/task_completion_times.csv` (currently zero-initialized / marked *Pilot Data Pending* so no synthetic data is plotted). Overwriting `results/task_completion_times.csv` with pilot runs and executing `make` regenerates the figure automatically.
+- **Panel (b) — Analytical Escalation-Tax Break-Even Region ($T_{\text{with}}/T_2$ vs. Deflection Rate $d$):** Closed-form curves illustrating net time saved ($T_{\text{with}} < T_2$) vs. latency penalty ($T_{\text{with}} > T_2$) across three $T_1/T_2$ ratios: Orin NX vs. local Step 2 (`0.03`), Orin NX vs. cloud Flash (`0.15`), and legacy `node903` vs. cloud Flash (`0.35`).
+
+### 6.3 Paired Summary Results Tables (Pending Empirical Pilot Population)
+
+**Table 2 — Paired Task-Completion Time, Callout Deflection & Three-Zone Fidelity (WITHOUT `tev1` vs. WITH `tev1` + Step 2):**
+
+| Workload Category | Mode | Calls (No → With) | Deflection $d$ | `p50` Time (No → With) | `p95` Time (No → With) | Net Time $\Delta$ | 3-Zone Fidelity |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Inbox / Document Triage | Async | — | — | — | — | — | — |
+| Tool-Execution Safety Gate | Sync | — | — | — | — | — | — |
+| Memory Compaction | Async | — | — | — | — | — | — |
+| Syslog / Telemetry Filtering | Async | — | — | — | — | — | — |
+| Complexity Routing | Sync | — | — | — | — | — | — |
+| **Total / Weighted Mean** | — | — | — | — | — | — | — |
+
+**Table 3 — Systems Economics, Prompt-Cache TTL & Workstation VRAM Impact:**
+
+| Evaluation Dimension | Step 2 Only (No `tev1`) | With `tev1` + Step 2 | Delta ($\Delta$) | Measurement Source / Economic Lever |
+| :--- | :---: | :---: | :---: | :--- |
+| Full-Context Wake-Ups (15k–60k tok) | — | — | — | `decision_audit.jsonl` (`context_tokens_avoided`) |
+| Upstream Prompt-Cache Hit Rate (%) | — | — | — | Cache-TTL drift (`seconds_since_last_s2_call` vs. 5 min) |
+| `chonk` VRAM Swaps / KV Evictions | — | — | — | `rocm-smi` + reclaimed developer wait min/wk |
+| Energy per 1,000 Decisions (kJ) | — | — | — | `tegrastats` vs. `chonk` board power (~\$50–\$80/yr) |
+| SRE Maintenance & Fine-Tune Cost | \$0 local | — | — | MTBI labor hrs + \$0 CURC / ~\$17 fine-tune (`[3, 4]`) |
+
+### 6.4 Key Analytical Questions Evaluated by Pilot Data
+
+1. **Synchronous vs. Asynchronous Latency Regimes:** Against local ~2.5 s Step 2 models on `chonk`, `tev1` becomes net time-positive at $d > 3\%$, whereas routing synchronous tasks through legacy `node903` against a ~500 ms cloud Flash endpoint requires $d > 35\%$ unless mitigated by latency-weighted routing, hedged requests, or shared-prefill batching ($k \in \{2, 4, 8\}$).
+2. **Context-Wakeup ROI vs. Prompt-Cache TTL Expiration:** Deflecting routine OpenClaw events avoids 15k–60k token full-context turns (`[1]`), but stretching inter-escalation intervals past ~5-minute prompt-cache TTLs can trigger cache-miss prefill penalties on escalated turns; logging `upstream_cache_read_tokens` and `upstream_cache_creation_tokens` captures the true net USD delta.
+3. **Multi-Step Reliability & Hardware Viability Floor:** Stratifying three-zone calibration (`[2]`) across `Q4_K_M` vs. `Q8_0` and multi-step agent DAG depth (`[5]`) distinguishes stateless ingress gates safe for 0.8B deflection from mid-loop/egress actions requiring Step 2 verification.
+
+---
+
+## 7. Current Limitations & Roadmap
+
+### 7.1 Known Constraints
 - **Ollama Protocol Support:** While native `/v1/systemone` operates reliably across the Jetson cluster nodes, legacy Ollama v0.35 builds on certain workstation targets exhibited JSON parsing defects on object formats. Upgrading and standardizing runtime versions across all lab daemons remains an ongoing operational priority.
 - **Edge Storage Endurance & SRE Maintenance Tax:** MicroSD card corruption on edge nodes under heavy random I/O (as observed during the `node902` maintenance event) and legacy OS quirks (`node903` Ubuntu 18.04 / kernel 4.9) demonstrate that depreciated hardware carries \$0 CapEx but non-zero operational TCO. Moving to NVMe M.2 solid-state storage and explicitly measuring Mean Time Between Interventions (MTBI) and SRE maintenance hours is essential for rigorous TCO accounting.
 - **Prompt-Cache TTL Trade-Off & Escalation Tax:** High deflection rates (80–90%) can stretch intervals between System 2 escalations past ~5-minute upstream/local prompt-cache TTLs, risking cache-miss prefill storms on escalated turns; similarly, interactive workloads must satisfy the net timing break-even condition ($T_1 < d \cdot T_2$), and multi-step agent loops must guard against compounding error across decision hops (`[5]`).
 
-### 6.2 Architectural Roadmap
+### 7.2 Architectural Roadmap
 1. **Minimal Empirical Pilot (Immediate Priority):** Replay 200–500 anonymized OpenClaw events across `node900–903` (see `EXPERIMENTS-AND-USE-CASES.md`) to populate three core empirical tables before expanding manuscript prose: (a) deflection rate and three-zone cost-weighted accuracy/ECE (`[2]`), (b) Orin NX vs. `node903` vs. `chonk`/Gemini Flash latency and $T_1 < d \cdot T_2$ break-even, and (c) avoided full-context wake-ups (15k–60k tokens), prompt-cache TTL impact, and `chonk` VRAM-swap savings.
 2. **Dual Orin NX 64 GB Upgrade & Hardware Viability Frontier:** Complete the NVMe/32 GB rebuild of `node902` and benchmark Orin NX (`node900–902`), legacy Tegra (`node903`), and depreciated CPU-only x86 hardware to establish a concrete **Hardware Viability Frontier** and circular-IT embodied+operational carbon model.
 3. **Native OpenClaw Integration & \$17 Domain Fine-Tuning Track:** Wire `agents.defaults.decisionModel` in `openclaw.json` directly to the Jetson cluster (`[1]`) and, where zero-shot `tev1:0.8b` exhibits miscalibration on Stash House / OpenClaw rubrics, apply a one-time ~\$17 domain fine-tune (`[3, 4]`)—or a \$0 run on CU Boulder CURC Alpine Trailhead GPUs—rather than incurring recurring cloud API spend.
@@ -193,13 +243,13 @@ Deploying Tev models to dedicated on-premise edge silicon provides fundamental a
 
 ---
 
-## 7. Conclusion
+## 8. Conclusion
 
 The combination of the 4-node NVIDIA Jetson edge cluster (`node900`–`node903`), Tev decision models, and the OpenClaw orchestration host on `chonk` provides Bitsmasher Lab and CU Denver AI security research initiatives with a robust, energy-efficient, and air-gapped heuristic reflex layer. By offloading high-velocity classification from desktop GPUs to distributed edge nodes, the architecture achieves sub-second agent responsiveness while preserving workstation resources and strict data privacy.
 
 ---
 
-## 8. Funding Disclosure, Institutional Affiliation & Compliance Statement
+## 9. Funding Disclosure, Institutional Affiliation & Compliance Statement
 
 - **Institutional Affiliation:** This research is conducted by Principal Investigator **Franklin E. Diaz**, Adjunct Faculty in Information Systems, Business School, **University of Colorado Denver** (Office: BUS 6204; ORCID: `0000-0003-4586-8500`), in collaboration with **Bitsmasher Lab**.
 - **Funding Status & Federal Grant Compliance:** The baseline architecture, hardware deployment (`chonk` and `node900`–`node903`), and empirical design documented in this working draft were **independently self-funded** on private on-premises laboratory equipment; **no direct federal grant funds were expended** in the production of this draft. This research informs ongoing federal and institutional sponsored-project proposals routed through the **University of Colorado Denver Office of Grants and Contracts (OGC)** and **Research Development Office (RDO)** (including National Science Foundation Secure and Trustworthy Cyberspace [NSF SaTC] and cloud research credit programs). In accordance with **2 CFR Part 200** and **NSF Proposal & Award Policies & Procedures Guide (PAPPG)** requirements, any subsequent phases, derivative publications, or benchmark evaluations supported by federal awards or shared federally subsidized HPC infrastructure (such as the University of Colorado Research Computing Alpine cluster, jointly funded by CU Boulder, CU Anschutz, CSU, and NSF Award `#2201538`) will explicitly cite all applicable federal award numbers.
