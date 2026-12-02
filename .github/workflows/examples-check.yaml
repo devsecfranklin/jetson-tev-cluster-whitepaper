@@ -1,0 +1,46 @@
+name: Examples & Data Validation
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'examples/**'
+      - 'results/**'
+      - 'CITATION.cff'
+      - '.github/workflows/examples-check.yaml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'examples/**'
+      - 'results/**'
+      - 'CITATION.cff'
+      - '.github/workflows/examples-check.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Compile-check example Python scripts
+        run: |
+          python3 -m py_compile $(find examples -name '*.py' | sort)
+
+      - name: Validate CSV headers and row consistency in results/
+        run: |
+          python3 - <<'EOF'
+          import csv, pathlib, sys
+          for path in sorted(pathlib.Path("results").glob("*.csv")):
+              with path.open(newline="", encoding="utf-8") as f:
+                  rows = list(csv.reader(f))
+              assert len(rows) >= 2, f"{path}: expected header + data rows"
+              width = len(rows[0])
+              for idx, row in enumerate(rows[1:], start=2):
+                  assert len(row) == width, f"{path}:{idx}: expected {width} cols, got {len(row)}"
+              print(f"CSV OK: {path} ({len(rows)-1} rows, {width} cols)")
+          EOF

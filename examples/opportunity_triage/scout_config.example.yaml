@@ -1,0 +1,151 @@
+# Target Company Watchlist & Search Criteria — Example Configuration (v1.2.0)
+# Copy to scout_config.yaml and adjust compensation floor, locations, and watchlist as needed.
+# ATS Types supported: greenhouse, ashby, lever, remotive, arbeitnow
+# Note: For companies where the ATS vanity slug or board ID differs from standard URL path,
+# an optional `board_id` parameter can be specified (e.g. board_id: "uuid-or-custom-id").
+
+settings:
+  request_delay_seconds: 0.5
+  max_retries: 3
+  backoff_factor: 2.0
+  min_compensation_floor: 120000  # Example floor; adjust for your target level
+  allowed_locations:
+    - "remote"
+    - "colorado"
+    - "denver"
+    - "boulder"
+    - "us"
+    - "united states"
+    - "noram"
+    - "north america"
+    - "anywhere"
+    - "work from home"
+  scoring_thresholds:
+    digest_min: 70
+    auto_scaffold_min: 80
+
+companies:
+  - name: "Anthropic"
+    ats: "greenhouse"
+    slug: "anthropic"
+    tier: 1
+
+  - name: "OpenAI"
+    ats: "ashby"
+    slug: "openai"
+    tier: 1
+
+  - name: "Compa"
+    ats: "ashby"
+    slug: "compa"
+    tier: 1
+
+  - name: "Datadog"
+    ats: "greenhouse"
+    slug: "datadog"
+    tier: 1
+
+  - name: "Cloudflare"
+    ats: "greenhouse"
+    slug: "cloudflare"
+    tier: 1
+
+  - name: "GitLab"
+    ats: "greenhouse"
+    slug: "gitlab"
+    tier: 1
+
+  - name: "Palantir"
+    ats: "lever"
+    slug: "palantir"
+    tier: 1
+
+  - name: "Scale AI"
+    ats: "greenhouse"
+    slug: "scaleai"
+    tier: 1
+
+  - name: "Elastic"
+    ats: "greenhouse"
+    slug: "elastic"
+    tier: 2
+
+  - name: "Stripe"
+    ats: "greenhouse"
+    slug: "stripe"
+    tier: 2
+
+  - name: "Figma"
+    ats: "greenhouse"
+    slug: "figma"
+    tier: 2
+
+  - name: "Anduril"
+    ats: "greenhouse"
+    slug: "andurilindustries"
+    tier: 2
+
+  - name: "Reddit"
+    ats: "greenhouse"
+    slug: "reddit"
+    tier: 2
+
+  - name: "Coinbase"
+    ats: "greenhouse"
+    slug: "coinbase"
+    tier: 2
+
+aggregators:
+  - name: "Remotive"
+    type: "remotive"
+    categories: ["software-dev", "devops-sysadmin", "qa"]
+    enabled: true
+
+  - name: "Arbeitnow"
+    type: "arbeitnow"
+    enabled: true
+
+# Positive keywords (Security, SRE, Platform, Cloud Architecture, AI Security)
+target_keywords:
+  - "security"
+  - "sre"
+  - "reliability"
+  - "devops"
+  - "platform"
+  - "infrastructure"
+  - "cloud architect"
+  - "solutions architect"
+  - "systems engineer"
+  - "secops"
+  - "appsec"
+  - "infosec"
+  - "cyber"
+  - "detection"
+  - "incident response"
+
+# Exclusions to prune non-engineering / entry-level / out-of-scope domain noise
+negative_keywords:
+  - "cryptography"
+  - "cryptographic"
+  - "cryptanalyst"
+  - "physical security"
+  - "intern"
+  - "internship"
+  - "co-op"
+  - "account executive"
+  - "account manager"
+  - "recruiter"
+  - "talent acquisition"
+  - "sales representative"
+  - "sales development"
+  - "legal counsel"
+  - "counsel"
+  - "paralegal"
+  - "executive assistant"
+  - "office manager"
+  - "communications manager"
+  - "content marketing"
+  - "copywriter"
+  - "graphic designer"
+  - "product marketing"
+  - "business development"

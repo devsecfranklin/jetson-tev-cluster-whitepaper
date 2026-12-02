@@ -1,0 +1,47 @@
+name: Paper Feedback & Peer Review
+description: Share peer-review notes, methodology suggestions, or typo/citation fixes for the white paper
+title: "[Feedback]: "
+labels: ["documentation", "feedback"]
+assignees:
+  - n0ctilucent
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to review **Edge-Accelerated Heuristic Triage (Project Tev)** and share feedback!
+  - type: input
+    id: section
+    attributes:
+      label: Section, Figure, or Table
+      description: Which part of the white paper or experimental roadmap does this relate to?
+      placeholder: ex. Section 6, Figure 2, Table 2, or EXPERIMENTS-AND-USE-CASES.md
+    validations:
+      required: false
+  - type: dropdown
+    id: category
+    attributes:
+      label: Feedback Category
+      description: Select the category that best fits your comment
+      options:
+        - Peer review / methodology
+        - Typo, equation, or citation error
+        - Hardware / replication question
+        - General comment
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Feedback Details
+      description: Enter your review notes, suggested edits, or questions
+      placeholder: Share your thoughts, suggested corrections, or paste relevant excerpts here...
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Contact Details (Optional)
+      description: Optional affiliation or contact if you would like follow-up
+      placeholder: ex. name@institution.edu
+    validations:
+      required: false

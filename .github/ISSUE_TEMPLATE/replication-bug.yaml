@@ -1,0 +1,40 @@
+name: Replication, Build, or Benchmark Issue
+description: Report a problem reproducing the LaTeX/Autotools build, example pipelines, or edge benchmarks
+title: "[Replication]: "
+labels: ["bug"]
+assignees:
+  - n0ctilucent
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve reproducibility! Please share enough hardware/software context so we can replicate the issue.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which component encountered the issue?
+      options:
+        - LaTeX / Autotools build (bootstrap.sh / Makefile)
+        - examples/bills_triage (find_bills_tev.py)
+        - examples/opportunity_triage (job_scout / jetson_scorer / evaluator / sync_tracker)
+        - results / evals benchmark harness
+        - Documentation / llms.txt / CITATION.cff
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Hardware, OS & Ollama Version
+      description: Target hardware tier, OS/JetPack version, and Ollama / TeX Live version
+      placeholder: ex. Jetson Orin NX 16 GB, JetPack 6.x, Ollama 0.40.18, Ubuntu 22.04
+    validations:
+      required: false
+  - type: textarea
+    id: details
+    attributes:
+      label: Steps to Reproduce & Logs
+      description: Describe the exact command run, expected behavior, and paste any error logs
+      placeholder: Paste commands, terminal output, or LaTeX/Ollama logs here...
+    validations:
+      required: true

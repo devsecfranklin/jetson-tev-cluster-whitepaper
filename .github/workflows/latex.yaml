@@ -1,0 +1,59 @@
+name: Build LaTeX White Paper
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '**/*.tex'
+      - '**/*.bib'
+      - 'results/*.csv'
+      - 'configure.ac'
+      - 'Makefile.am'
+      - '.github/workflows/latex.yaml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - '**/*.tex'
+      - '**/*.bib'
+      - 'results/*.csv'
+      - 'configure.ac'
+      - 'Makefile.am'
+      - '.github/workflows/latex.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build_latex:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Source hygiene check (stray TODO/FIXME/XXX comments)
+        run: |
+          if grep -niE '%.*\b(TODO|FIXME|XXX|HACK)\b' jetson-tev-cluster-whitepaper.tex; then
+            echo "::error::Found stray draft comments in jetson-tev-cluster-whitepaper.tex"
+            exit 1
+          fi
+
+      - name: Compile LaTeX white paper (zero --shell-escape)
+        uses: xu-cheng/latex-action@6549dc21effb2730855a1281407ecfcececc6c1b # v4
+        with:
+          root_file: jetson-tev-cluster-whitepaper.tex
+          args: '-pdf -file-line-error -interaction=nonstopmode -synctex=1'
+
+      - name: Verify zero undefined citations or cross-references
+        run: |
+          if grep -E "Citation .* undefined|Reference .* undefined|There were undefined references" jetson-tev-cluster-whitepaper.log; then
+            echo "::error::Undefined citations or cross-references detected in LaTeX log"
+            exit 1
+          fi
+
+      - name: Upload compiled PDF artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: jetson-tev-cluster-whitepaper-pdf
+          path: jetson-tev-cluster-whitepaper.pdf
+          if-no-files-found: error
