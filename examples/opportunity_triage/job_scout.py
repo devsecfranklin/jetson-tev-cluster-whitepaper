@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Job Scout CLI & Automated Pipeline Ingestion for Franklin Diaz (v1.2.0)
+Job Scout CLI & Automated Pipeline Ingestion (Reference Implementation, v1.2.0)
 Polls target company public ATS APIs (Greenhouse, Ashby, Lever) and public job aggregators
-(Remotive, Arbeitnow), filters with deterministic pre-flight drop rules, scores match fit,
-maintains a cross-source deduplication cache, implements rate-limiting & backoff, and provides
-one-command scaffolding into applications/{company_slug}/job{N}/.
+(Remotive, Arbeitnow), filters with deterministic pre-flight drop rules, scores match fit
+(heuristics or 4-node Jetson System 1 cluster), maintains a cross-source deduplication cache,
+implements rate-limiting & backoff, and scaffolds applications/{company_slug}/job{N}/.
 """
 
 import os
@@ -21,10 +21,14 @@ import logging
 from datetime import datetime
 import yaml
 
-CAREER_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-APPLICATIONS_DIR = os.path.join(CAREER_ROOT, "applications")
-SCOUT_DIR = os.path.join(APPLICATIONS_DIR, "scout")
-CONFIG_PATH = os.path.join(SCOUT_DIR, "scout_config.yaml")
+SCOUT_DIR = os.path.abspath(os.path.dirname(__file__))
+APPLICATIONS_DIR = os.environ.get("APPLICATIONS_DIR", os.path.join(SCOUT_DIR, "applications"))
+CONFIG_PATH = os.environ.get(
+    "SCOUT_CONFIG_PATH",
+    os.path.join(SCOUT_DIR, "scout_config.yaml")
+    if os.path.exists(os.path.join(SCOUT_DIR, "scout_config.yaml"))
+    else os.path.join(SCOUT_DIR, "scout_config.example.yaml"),
+)
 REPORT_PATH = os.path.join(SCOUT_DIR, "latest_scout.md")
 CACHE_PATH = os.path.join(SCOUT_DIR, "scouted_cache.json")
 SCOUT_LOG_PATH = os.path.join(SCOUT_DIR, "scout.log")
@@ -349,7 +353,7 @@ def preflight_drop_check(job, config):
         return True, "Drop: Non-US on-site location"
 
     # 4. Compensation Floor Gate: If salary explicitly stated and max < floor
-    comp_floor = settings.get("min_compensation_floor", 135000)
+    comp_floor = settings.get("min_compensation_floor", 120000)
     salary_match = re.findall(r"\$(\d{2,3}),?000", desc[:1500])
     if salary_match:
         try:
@@ -595,7 +599,7 @@ def write_markdown_report(matches):
     lines = [
         f"# Job Scout Report — {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
         "",
-        f"Automated ATS scan of target companies and tech feeds tailored to Franklin Diaz (20+ yr Cloud Security, SRE, Platform Architecture).",
+        f"Automated ATS scan of target companies and public tech feeds (Cloud Security, SRE, Platform & AI Security).",
         "",
         "| Score | Company | Title | Location | Direct Link | Match Details | Ingest Command |",
         "| :---: | :--- | :--- | :--- | :--- | :--- | :--- |"
@@ -738,8 +742,8 @@ def ingest_job(company_slug, job_id, ats_type=None):
 
 | Pillar | Weight | Baseline Match Assessment |
 | :--- | :---: | :--- |
-| **1. Core Domain & Cloud Security** | 25% | Multi-cloud architecture, IAM, Linux systems engineering, and zero-trust foundations (20+ yrs IT/sec). |
-| **2. Scale, Telemetry & SecOps** | 20% | High-throughput logging, telemetry at scale (Salesforce 1B+ events/day FedRAMP High, PANW). |
+| **1. Core Domain & Cloud Security** | 25% | Multi-cloud architecture, IAM, Linux systems engineering, and zero-trust foundations. |
+| **2. Scale, Telemetry & SecOps** | 20% | High-throughput logging, telemetry at scale, SIEM/SOAR, and detection engineering. |
 | **3. AI/ML, Agents & Modern Stack** | 25% | Agentic workflows, runtime sandboxing, prompt guardrails, and daily AI enablement. |
 | **4. Architecture, Leadership & Delivery** | 15% | Forward Deployed Engineering, stakeholder communication, mentoring, and technical writing. |
 | **5. Constraints & Compliance** | 15% | Location: {location}. Clearance: None required. |
@@ -802,13 +806,13 @@ def update_applications_yaml(company_name, title, job_id, apply_url, ats, score,
         yaml.dump(data, f, sort_keys=False, default_flow_style=False)
     print(f"  -> Registered in applications/applications.yaml (Write Master)")
 
-    sync_script = os.path.join(APPLICATIONS_DIR, "sync_tracker.py")
+    sync_script = os.path.join(SCOUT_DIR, "sync_tracker.py")
     if os.path.exists(sync_script):
         os.system(f"python3 {sync_script} > /dev/null 2>&1")
-        print(f"  -> Unidirectionally synced to Excel tracker (franklin-diaz-job-search.xlsx)")
+        print(f"  -> Unidirectionally synced to Excel tracker (applications-tracker.xlsx)")
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Job Scout: Direct ATS and Public Job API Poller & Scaffolder for Franklin Diaz (v1.2.0)")
+    parser = argparse.ArgumentParser(description="Job Scout: Direct ATS and Public Job API Poller & Scaffolder (v1.2.0)")
     parser.add_argument("--company", type=str, help="Filter by specific company name or slug (e.g. anthropic, datadog, openai)")
     parser.add_argument("--tier", type=int, choices=[1, 2, 3], help="Filter by company tier (1 = top priority)")
     parser.add_argument("--min-score", type=int, help="Minimum fit score threshold for digest (default from config)")

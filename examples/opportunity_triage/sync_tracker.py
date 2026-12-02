@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-sync_tracker.py — Sync applications.yaml (write-master) to franklin-diaz-job-search.xlsx
+sync_tracker.py — Sync applications.yaml (write-master) to applications-tracker.xlsx
 
-Maintains CDLE Claim 2026-01 audit compliance by propagating structured application
+Maintains statutory work-search audit compliance by propagating structured application
 state, submission dates, role details, and notes into the Excel tracker while preserving
 cell formatting, fonts, and existing notes.
 """
@@ -19,8 +19,9 @@ import openpyxl
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 
 DEFAULT_YAML = Path(__file__).resolve().parent / "applications.yaml"
-DEFAULT_XLSX = Path(__file__).resolve().parent / "franklin-diaz-job-search.xlsx"
+DEFAULT_XLSX = Path(__file__).resolve().parent / "applications-tracker.xlsx"
 BACKUP_DIR = Path(__file__).resolve().parent / ".backups"
+AUDIT_CLAIM_ID = os.environ.get("AUDIT_CLAIM_ID", "DEMO-CLAIM")
 
 # Normalization mapping for company keys
 COMPANY_ALIASES = {
@@ -114,7 +115,7 @@ def clean_salary_notes(text: str) -> str:
 
 def check_cdle_compliance(apps):
     print("=" * 60)
-    print("CDLE WORK-SEARCH COMPLIANCE AUDIT (Claim 2026-01)")
+    print(f"STATUTORY WORK-SEARCH COMPLIANCE AUDIT (Claim {AUDIT_CLAIM_ID})")
     print("=" * 60)
     sent_apps = [a for a in apps if a.get("applied_date")]
     sent_apps.sort(key=lambda x: str(x.get("applied_date", "")))
@@ -484,7 +485,7 @@ def sync(yaml_path=DEFAULT_YAML, xlsx_path=DEFAULT_XLSX, dry_run=False):
         # Create backup
         BACKUP_DIR.mkdir(parents=True, exist_ok=True)
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-        backup_file = BACKUP_DIR / f"franklin-diaz-job-search-{ts}.xlsx"
+        backup_file = BACKUP_DIR / f"applications-tracker-{ts}.xlsx"
         shutil.copy2(xlsx_path, backup_file)
         print(f"- Backup created at: {backup_file}")
 
@@ -497,9 +498,9 @@ def sync(yaml_path=DEFAULT_YAML, xlsx_path=DEFAULT_XLSX, dry_run=False):
         print("\n[DRY RUN] No files were modified.")
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Sync applications.yaml to franklin-diaz-job-search.xlsx")
+    parser = argparse.ArgumentParser(description="Sync applications.yaml to applications-tracker.xlsx")
     parser.add_argument("--yaml", type=Path, default=DEFAULT_YAML, help="Path to applications.yaml")
-    parser.add_argument("--xlsx", type=Path, default=DEFAULT_XLSX, help="Path to franklin-diaz-job-search.xlsx")
+    parser.add_argument("--xlsx", type=Path, default=DEFAULT_XLSX, help="Path to applications-tracker.xlsx")
     parser.add_argument("--dry-run", action="store_true", help="Preview sync actions without writing")
     parser.add_argument("--check-cdle", action="store_true", help="Audit submitted applications for CDLE compliance")
     args = parser.parse_args()
