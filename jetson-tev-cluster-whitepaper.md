@@ -7,7 +7,7 @@ email:
   - "franklin.diaz@ucdenver.edu"
   - "franklin@bitsmasher.net"
 date: "2026-12-02"
-version: "1.2-draft"
+version: "1.3-empirical"
 status: "Working Draft"
 keywords:
   - "Edge AI"
@@ -33,7 +33,7 @@ repository: "https://github.com/devsecfranklin/jetson-tev-cluster-whitepaper"
 **Contact:** `franklin.diaz@ucdenver.edu` / `franklin@bitsmasher.net`  
 **Engineering Contributors:** Bitsmasher Lab Research Engineering  
 **Date:** December 2, 2026  
-**Status:** Working Draft (v1.2-draft)  
+**Status:** Working Draft (v1.3-empirical)  
 **Repository:** `https://github.com/devsecfranklin/jetson-tev-cluster-whitepaper`  
 
 ---
@@ -41,10 +41,11 @@ repository: "https://github.com/devsecfranklin/jetson-tev-cluster-whitepaper"
 ## Structured Summary (Machine-Readable Overview)
 
 - **Problem:** Routing routine agent triage, safety checks, and filtering through heavyweight System 2 ("Step 2") models (14B+ local or metered cloud) causes desktop VRAM fragmentation, multi-second latency, unnecessary cloud spend, and high capital barriers during DRAM/GPU scarcity.
-- **Architecture:** A 4-node NVIDIA Jetson edge cluster (`node900`–`node903`, `10.10.12.90`–`93:11434`) running sub-1 GB `tev1:0.8b` decision models via the Jev `/v1/systemone` protocol (`noul` / `choice`, `output_tokens: 0`)—plus optional `nomic-embed-text` specialization on `node902`—in front of `chonk` (`10.10.8.60`, RX 9070 XT 16 GB) and cloud Step 2 models.
+- **Architecture:** A 4-node NVIDIA Jetson Nano 2GB edge cluster (`node900`–`node903`, `10.10.12.90`–`93:11434`, 1.9 GiB LPDDR4 + 8 GiB zram, 128-core Maxwell GPU, L4T R32.7.6 / CUDA 10.2) running sub-1 GB `tev1:0.8b` decision models via the Jev `/v1/systemone` protocol (`noul` / `choice`, `output_tokens: 0`)—plus `nomic-embed-text` specialization on `node902`—in front of `chonk` (`10.10.8.60`, RX 9070 XT 16 GB) and cloud Step 2 models.
 - **Core Hypothesis & Break-Even Equation:** In a paired A/B evaluation (**WITH `tev1` + Step 2** vs. **WITHOUT `tev1` / Step 2 only**), adding System 1 gating reduces mean task-completion time iff $T_{\text{with}} = T_1 + (1 - d)\,T_2 < T_2 \iff d > T_1 / T_2$, while saving full-context wake-ups (15k–60k tokens) subject to prompt-cache TTL and SRE maintenance trade-offs.
-- **Data & Reproducibility Artifacts:** Canonical Markdown twin (`jetson-tev-cluster-whitepaper.md`), CSV-driven `pgfplots` inputs (`results/task_completion_times.csv`), full experimental protocol (`EXPERIMENTS-AND-USE-CASES.md`, Exps 0–14), and BibTeX (`mybib.bib`).
-- **Limitations & Broader Impacts:** Empirical pilot tables are pending live benchmark runs; repurposing EOL hardware (`node903`, Ubuntu 18.04) requires strict untrusted-OS / trusted-function isolation, establishing a Hardware Viability Frontier that democratizes private agentic AI while reducing e-waste and embodied carbon.
+- **Empirical Pilot Highlights ($N=60$):** Up to **80% callout deflection** (**45.0%** overall; `60 → 33` escalations), **0 false deflections**, exact Step 2 accuracy parity (`90.0%` local, `95.0%` Gemini Flash & DeepSeek), calibrated probabilities (**ECE 0.1052**, **Brier 0.0973**), **738,000 context-wakeup tokens avoided** (`-46.1%` cloud wakeup cost), and **260.34 s** parallel cluster wall-clock (**4,339 ms/item** amortized under CUDA 10.2 CPU fallback).
+- **Data & Reproducibility Artifacts:** Canonical Markdown twin (`jetson-tev-cluster-whitepaper.md`), CSV-driven `pgfplots` inputs (`results/task_completion_times.csv`, `results/backend_comparison.csv`), pilot outputs (`evals/results/pilot_summary.json`, `evals/results/systems_metrics.json`), full experimental protocol (`docs/EXPERIMENTS-AND-USE-CASES.md`, Exps 0–14), and BibTeX (`mybib.bib`).
+- **Limitations & Broader Impacts:** Legacy L4T R32.7.6 / CUDA 10.2 triggers Ollama CPU fallback (`size_vram=0`), limiting Nano 2GB nodes to asynchronous deflection lanes until GPU offload or Phase 2 Orin NX upgrades; repurposing EOL hardware (`node900`–`node903`, Ubuntu 18.04) requires strict untrusted-OS / trusted-function isolation, establishing a Hardware Viability Frontier that democratizes private agentic AI while reducing e-waste and embodied carbon.
 
 ---
 
@@ -58,8 +59,8 @@ As local autonomous multi-agent environments scale in complexity, high-frequency
 
 To resolve this bottleneck, Bitsmasher Lab has deployed a dedicated **NVIDIA Jetson edge cluster** running specialized **Tev decision models** (`tev1:0.8b`). Operating via the **Jev `/v1/systemone` protocol**, this infrastructure establishes a **Dual-Tier Cognitive Architecture**:
 
-- **System 1 (Edge Heuristic Reflex):** Sub-100ms, low-power (<15W/node) distributed classification and probability scoring across edge nodes.
-- **System 2 / "Step 2" (Workstation & Cloud Deliberation):** Deep reasoning, code generation, and complex trajectory execution hosted on the primary workstation GPU (`qwen3.6`, `devstral-small-2` on `chonk`) or upstream cloud models (Gemini, Vertex AI, OpenRouter).
+- **System 1 (Edge Heuristic Reflex):** Low-power (5–10 W/node) distributed classification and probability scoring across edge nodes (sub-100 ms target on GPU-offloaded Ampere/Orin tiers; asynchronous batch/triage gating under legacy Jetson Nano 2GB CPU fallback).
+- **System 2 / "Step 2" (Workstation & Cloud Deliberation):** Deep reasoning, code generation, and complex trajectory execution hosted on the primary workstation GPU (`qwen3.5:9b`, `qwen3.6`, `devstral-small-2` on `chonk`) or upstream cloud models (Gemini, Vertex AI, OpenRouter).
 
 This white paper documents the hardware topology, communication protocols, operational workloads, privacy guarantees, paired **WITH vs. WITHOUT `tev1`** empirical evaluation framework (Section 6), and architectural roadmap of the Jetson/Tev subsystem.
 
@@ -74,10 +75,10 @@ flowchart TB
     chonk["chonk (10.10.8.60)<br/>OpenClaw Orchestrator &amp; System 2 Host<br/>Radeon RX 9070 XT (16 GB) | Local Storage"]
     subnet["Edge Subnet: 10.10.12.0/24<br/>POST :11434/v1/systemone &amp; /api/embed"]
 
-    n900["node900 (jetson-node01)<br/>Jetson Orin NX | 10.10.12.90<br/>tev1:0.8b"]
-    n901["node901 (jetson-node02)<br/>Jetson Orin NX | 10.10.12.91<br/>tev1:0.8b"]
-    n902["node902 (jetson-node03)<br/>Jetson Orin NX | 10.10.12.92<br/>tev1:0.8b / nomic-embed-text"]
-    n903["node903 (jetson-node04)<br/>NVIDIA Tegra (EOL-OS Isolated) | 10.10.12.93<br/>tev1:0.8b"]
+    n900["node900 (jetson-node01)<br/>Jetson Nano 2GB | 10.10.12.90<br/>1.9 GiB LPDDR4 | tev1:0.8b"]
+    n901["node901 (jetson-node02)<br/>Jetson Nano 2GB | 10.10.12.91<br/>1.9 GiB LPDDR4 | tev1:0.8b"]
+    n902["node902 (jetson-node03)<br/>Jetson Nano 2GB | 10.10.12.92<br/>tev1:0.8b / nomic-embed-text"]
+    n903["node903 (jetson-node04)<br/>Jetson Nano 2GB (EOL-OS Isolated) | 10.10.12.93<br/>1.9 GiB LPDDR4 | tev1:0.8b"]
 
     pool["Ollama Edge Inference Pool<br/>(Homogeneous Round-Robin or Role-Specialized Shards)"]
 
@@ -97,16 +98,16 @@ flowchart TB
 | Node Identifier | Hardware Platform | Compute & Memory Architecture | Primary Role |
 | :--- | :--- | :--- | :--- |
 | **`chonk` (`10.10.8.60`)** | Primary Developer Workstation | 16 GB AMD Radeon RX 9070 XT GPU, local NVMe & NFS storage exports | OpenClaw orchestrator, System 2 generative reasoning, and edge client router |
-| **jetson-node01 (`node900`)** | NVIDIA Jetson Orin NX | 16 GB unified LPDDR5, Ampere GPU, 8-core ARMv8.2 | Primary System 1 inference worker (`10.10.12.90:11434`) |
-| **jetson-node02 (`node901`)** | NVIDIA Jetson Orin NX | 16 GB unified LPDDR5, Ampere GPU, 8-core ARMv8.2 | Secondary System 1 inference worker (`10.10.12.91:11434`) |
-| **jetson-node03 (`node902`)** | NVIDIA Jetson Orin NX | 16 GB (Upgrading to 32 GB), Ampere GPU | Inference worker & telemetry collector (`10.10.12.92:11434`) |
-| **jetson-node04 (`node903`)** | NVIDIA Tegra SoC | aarch64, Ubuntu 18.04 LTS (kernel 4.9.337-tegra), 60 GB eMMC | Edge application runtime & auxiliary decisioning (`10.10.12.93:11434`) |
+| **jetson-node01 (`node900`)** | NVIDIA Jetson Nano 2GB | 1.9 GiB unified LPDDR4 (+8 GiB zram), 4-core ARM Cortex-A57, 128-core Maxwell GPU (L4T R32.7.6 / CUDA 10.2) | Primary System 1 inference worker (`10.10.12.90:11434`) |
+| **jetson-node02 (`node901`)** | NVIDIA Jetson Nano 2GB | 1.9 GiB unified LPDDR4 (+8 GiB zram), 4-core ARM Cortex-A57, 128-core Maxwell GPU (L4T R32.7.6 / CUDA 10.2) | Secondary System 1 inference worker (`10.10.12.91:11434`) |
+| **jetson-node03 (`node902`)** | NVIDIA Jetson Nano 2GB | 1.9 GiB unified LPDDR4 (+8 GiB zram), 4-core ARM Cortex-A57, 128-core Maxwell GPU (L4T R32.7.6 / CUDA 10.2) | Inference worker, `nomic-embed-text` & telemetry collector (`10.10.12.92:11434`) |
+| **jetson-node04 (`node903`)** | NVIDIA Jetson Nano 2GB | 1.9 GiB unified LPDDR4 (+8 GiB zram), 4-core ARM Cortex-A57, 128-core Maxwell GPU (L4T R32.7.6 / CUDA 10.2) | Edge application runtime & auxiliary decisioning (`10.10.12.93:11434`) |
 
 ### 2.2 OpenClaw Integration, Storage & Network Fabric
 
 - **OpenClaw <-> Jetson Orchestration:** The OpenClaw runtime on `chonk` (`10.10.8.60`) acts as the control plane and System 2 execution host, dispatching high-frequency triage and gating queries to the 4-node Jetson pool (`node900`–`node903`) over the local lab network without contending for `chonk`'s 16 GB desktop VRAM.
 - **Workstation-Backed Storage:** Model artifacts, evaluation traces, and lab backups are hosted on `chonk`'s local storage volumes (exported to lab subnets via NFS as needed), keeping the four Jetson edge nodes lightweight and stateless.
-- **Thermal & Power Envelope:** Each Orin NX module draws between 10W and 15W under active inference load, allowing 24/7 continuous triage operations at a fraction of desktop idle power.
+- **Thermal & Power Envelope:** Each Jetson Nano 2GB module operates within a 5W–10W envelope (5V/3A USB-C; planned Phase 2 Orin NX upgrades draw 10W–15W), allowing 24/7 continuous triage operations at a fraction of desktop GPU power (`chonk` draws 23W GPU idle and 47–55W active).
 - **Node Redundancy & Role Specialization:** All four edge inference endpoints (`node900`–`node903`) expose standard HTTP sockets on port `11434`, supporting both homogeneous stateless round-robin load distribution and *role-specialized heterogeneous topologies*—for example, dedicating `node902` to dense embeddings (`nomic-embed-text`) while sharding parallel `tev1:0.8b` rubrics across `node900`, `node901`, and `node903` (Section 4.4).
 
 ---
@@ -118,7 +119,7 @@ The core intelligence powering the edge tier is the **Tev model family** (primar
 ### 3.1 Model Characteristics
 
 - **Parameter Footprint:** ~800 Million parameters (quantized Q4_K_M / Q8_0), requiring ~500 MB to 1.2 GB of unified RAM.
-- **Latency Profile:** Sub-80ms evaluation on Orin NX Ampere Tensor Cores.
+- **Latency Profile:** On the verified 4-node Jetson Nano 2GB pilot running L4T R32.7.6 / CUDA 10.2, stock Ollama falls back to ARM Cortex-A57 CPU execution (`size_vram=0`), yielding 9.0–14.1 s single-item median latency and 4,339 ms/item cluster-parallel throughput (with 1.70× shared-prefill batching speedup at $k=4$). Modern GPU-offloaded edge tiers (planned Phase 2 Orin NX Ampere Tensor Cores) target sub-100 ms synchronous evaluation.
 - **Context Handling:** Optimized for concise state injection (256 to 2,048 tokens), matching the typical footprint of email headers, syslog alerts, or agent action prompts.
 
 ### 3.2 The Jev Protocol (`/v1/systemone`)
@@ -199,7 +200,7 @@ JETSON_NODES = [
 
 A production demonstration of the Jetson/Tev pipeline is the automated document and email triage engine. When scanning hundreds of raw messages:
 
-- **Stage 1 (Coarse Gate):** Tev evaluates an initial `noul` query (`is_bill`) across candidate headers in parallel across the Jetson nodes. Messages scoring below threshold (e.g., `< 0.80`) are immediately discarded in under 100ms.
+- **Stage 1 (Coarse Gate):** Tev evaluates an initial `noul` query (`is_bill`) across candidate headers in parallel across the Jetson nodes. Messages scoring below threshold (e.g., `< 0.80`) are immediately deflected locally without invoking System 2.
 - **Stage 2 (Fine Taxonomy):** Only candidates exceeding the threshold trigger a secondary `choice` request to determine expense categorization.
 - **Result:** Zero external LLM token expenditure, zero latency degradation on the primary workstation, and complete avoidance of cloud API billing.
 
@@ -242,9 +243,9 @@ flowchart TD
 
   | Edge Node | Hardware | 2-Question Shared-Prefill Shard | Rubric Role / Weight |
   | :--- | :--- | :--- | :--- |
-  | **`node900`** (`10.10.12.90`) | Jetson Orin NX | `clearance_blocker`, `location_comp_fit` | Hard binary gate + Pillar 5 (**15%**) |
-  | **`node901`** (`10.10.12.91`) | Jetson Orin NX | `cloud_security`, `telemetry_secops` | Pillar 1 (**25%**) + Pillar 2 (**20%**) |
-  | **`node903`** (`10.10.12.93`) | Legacy Tegra SoC | `ai_agents_stack`, `architecture_leadership` | Pillar 3 (**25%**) + Pillar 4 (**15%**) |
+  | **`node900`** (`10.10.12.90`) | Jetson Nano 2GB | `clearance_blocker`, `location_comp_fit` | Hard binary gate + Pillar 5 (**15%**) |
+  | **`node901`** (`10.10.12.91`) | Jetson Nano 2GB | `cloud_security`, `telemetry_secops` | Pillar 1 (**25%**) + Pillar 2 (**20%**) |
+  | **`node903`** (`10.10.12.93`) | Jetson Nano 2GB | `ai_agents_stack`, `architecture_leadership` | Pillar 3 (**25%**) + Pillar 4 (**15%**) |
 
   Instead of relying on brittle argmax labels, each 4-level pillar (`strong=1.0`, `moderate=0.6`, `weak=0.2`, `none=0.0`) computes a continuous 0–100 score via **probability-weighted expectation** over its calibrated `choice` distribution:
 
@@ -265,7 +266,7 @@ Deploying Tev models to dedicated on-premise edge silicon provides fundamental a
 1. **Air-Gapped Privacy Boundaries:** Sensitive operational records—such as credential alerts, internal host IP mappings, invoices, and server logs—are evaluated entirely within the `10.10.12.x` perimeter. No customer, personal, or infrastructure data leaves the physical lab, unlocking zero-egress compliance arbitrage under HIPAA, FERPA, or CUI/defense data-residency mandates.
 2. **Deterministic Governance:** Unlike open-ended conversational models that can suffer from prompt injection or instruction drift, the Jev `/v1/systemone` schema enforces strictly typed outputs (`float` or `enum`), making downstream agent decisions resistant to generative hijacking while supporting cost-weighted three-zone routing (`[2]`).
 3. **Workstation VRAM Isolation:** By isolating heuristic inference on Jetson unified memory, the primary developer environment on `chonk` maintains 100% of its VRAM dedicated to heavy coding models and interactive reasoning loops.
-4. **Legacy-Hardware Containment (Untrusted-OS / Trusted-Function Isolation):** Repurposing end-of-life edge hardware (such as `node903` running Ubuntu 18.04 / kernel 4.9) inside a safety gating plane requires strict architectural containment. Legacy workers are isolated via VLAN micro-segmentation (accepting inbound TCP `11434` solely from `chonk` with zero outbound internet egress), read-only root filesystems, zero stored credentials or tokens, pure-function stateless `/v1/systemone` execution, and randomized canary cross-verification against Orin NX nodes (`node900–902`).
+4. **Legacy-Hardware Containment (Untrusted-OS / Trusted-Function Isolation):** Repurposing end-of-life edge hardware (the Jetson Nano 2GB fleet running Ubuntu 18.04 / L4T R32.7.6 / kernel `4.9.337-tegra`) inside a safety gating plane requires strict architectural containment. Legacy workers are isolated via VLAN micro-segmentation (accepting inbound TCP `11434` solely from `chonk` with zero outbound internet egress), read-only or ephemeral root state, zero stored credentials or tokens, pure-function stateless `/v1/systemone` execution, and randomized canary cross-verification against `chonk` (or planned Phase 2 Orin NX reference nodes).
 
 ---
 
@@ -286,38 +287,40 @@ $$T_{\text{with}} = T_1 + (1 - d)\,T_2 < T_2 \iff d > \frac{T_1}{T_2}$$
 
 The LaTeX build (`jetson-tev-cluster-whitepaper.tex`) renders **Figure 2** directly via `pgfplots` with two side-by-side panels:
 
-- **Panel (a) — Time to Task Completion (`p50` ms, WITHOUT `tev1` vs. WITH `tev1` + Step 2):** Data-driven grouped bar chart bound directly to `results/task_completion_times.csv` (currently zero-initialized / marked *Pilot Data Pending* so no synthetic data is plotted). Overwriting `results/task_completion_times.csv` with pilot runs and executing `make` regenerates the figure automatically.
-- **Panel (b) — Analytical Escalation-Tax Break-Even Region ($T_{\text{with}}/T_2$ vs. Deflection Rate $d$):** Closed-form curves illustrating net time saved ($T_{\text{with}} < T_2$) vs. latency penalty ($T_{\text{with}} > T_2$) across three $T_1/T_2$ ratios: Orin NX vs. local Step 2 (`0.03`), Orin NX vs. cloud Flash (`0.15`), and legacy `node903` vs. cloud Flash (`0.35`).
+- **Panel (a) — Empirical $N=60$ Pilot Latency (`p50` ms, WITHOUT `tev1` vs. WITH `tev1` + Step 2):** Data-driven grouped bar chart bound directly to `results/task_completion_times.csv` (`local_chonk` `qwen3.5:9b` on RX 9070 XT GPU vs. 4× Jetson Nano 2GB running Ollama under CUDA 10.2 CPU fallback, `size_vram=0`; cluster-parallel amortized throughput is `4,339 ms/item`). Updating `results/task_completion_times.csv` and executing `make` regenerates the figure automatically.
+- **Panel (b) — Analytical Escalation-Tax Break-Even Region ($T_{\text{with}}/T_2$ vs. Deflection Rate $d$):** Closed-form curves illustrating net time saved ($T_{\text{with}} < T_2$) vs. latency penalty ($T_{\text{with}} > T_2$) across three target GPU-accelerated $T_1/T_2$ ratios: projected Orin NX vs. local Step 2 (`0.03`), projected Orin NX vs. cloud Flash (`0.15`), and projected GPU-offloaded edge vs. cloud Flash (`0.35`).
 
-### 6.3 Paired Summary Results Tables (Pending Empirical Pilot Population)
+### 6.3 Empirical $N=60$ Pilot Summary Tables
 
-**Table 2 — Paired Task-Completion Time, Callout Deflection & Three-Zone Fidelity (WITHOUT `tev1` vs. WITH `tev1` + Step 2):**
+**Table 2 — Paired Task-Completion Time, Callout Deflection & Accuracy Parity (`local_chonk` `qwen3.5:9b` WITHOUT `tev1` vs. 4× Jetson Nano 2GB WITH `tev1` + Step 2; $\tau_{\text{low}}=0.15$, $\tau_{\text{high}}=0.85$; cluster-parallel wall time `260.34 s` = `4,339 ms/item`; ECE `0.1052`, Brier `0.0973`; 0 false deflections):**
 
-| Workload Category | Mode | Calls (No → With) | Deflection $d$ | `p50` Time (No → With) | `p95` Time (No → With) | Net Time $\Delta$ | 3-Zone Fidelity |
+| Workload Category | Mode | Calls (No → With) | Deflection $d$ | `p50` ms (No → With) | `p95` ms (No → With) | Accuracy (No → With) | False Defl. |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Inbox / Document Triage | Async | — | — | — | — | — | — |
-| Tool-Execution Safety Gate | Sync | — | — | — | — | — | — |
-| Memory Compaction | Async | — | — | — | — | — | — |
-| Syslog / Telemetry Filtering | Async | — | — | — | — | — | — |
-| Complexity Routing | Sync | — | — | — | — | — | — |
-| Opportunity Triage (ATS) | Async | — | — | — | — | — | — |
-| **Total / Weighted Mean** | — | — | — | — | — | — | — |
+| Inbox / Document Triage | Async | 10 → 3 | 70.0% | 152.5 → 14,174.2 | 207.0 → 29,026.3 | 90% → 90% | 0 |
+| Tool-Execution Safety Gate | Sync | 10 → 9 | 10.0% | 123.7 → 12,303.6 | 132.5 → 17,857.6 | 100% → 100% | 0 |
+| Memory Compaction | Async | 10 → 10 | 0.0% | 128.2 → 9,821.0 | 142.0 → 14,007.8 | 80% → 80% | 0 |
+| Syslog / Telemetry Filtering | Async | 10 → 4 | 60.0% | 137.8 → 11,305.3 | 148.2 → 15,051.8 | 80% → 80% | 0 |
+| Complexity Routing | Sync | 10 → 5 | 50.0% | 127.4 → 9,020.1 | 135.1 → 15,405.7 | 100% → 100% | 0 |
+| Opportunity Triage (ATS) | Async | 10 → 2 | 80.0% | 134.6 → 10,603.3 | 147.0 → 19,378.2 | 90% → 90% | 0 |
+| **Total / Overall ($N=60$)** | **Mixed** | **60 → 33** | **45.0%** | **130.7 → 11,040.1** | **164.3 → 20,134.1** | **90% → 90%** | **0** |
 
-**Table 3 — Systems Economics, Prompt-Cache TTL & Workstation VRAM Impact:**
+**Table 3 — Empirical Systems Economics, Prompt-Cache TTL & Workstation VRAM Impact (`pilot_summary.json` + `systems_metrics.json`):**
 
-| Evaluation Dimension | Step 2 Only (No `tev1`) | With `tev1` + Step 2 | Delta ($\Delta$) | Measurement Source / Economic Lever |
+| Evaluation Dimension | Step 2 Only (No `tev1`) | With `tev1` + Step 2 | Delta ($\Delta$) | Measured Source / Operational Lever |
 | :--- | :---: | :---: | :---: | :--- |
-| Full-Context Wake-Ups (15k–60k tok) | — | — | — | `decision_audit.jsonl` (`context_tokens_avoided`) |
-| Upstream Prompt-Cache Hit Rate (%) | — | — | — | Cache-TTL drift (`seconds_since_last_s2_call` vs. 5 min) |
-| `chonk` VRAM Swaps / KV Evictions | — | — | — | `rocm-smi` + reclaimed developer wait min/wk |
-| Energy & Embodied Carbon (kJ / $\text{gCO}_2\text{e}$) | — | — | — | `tegrastats` vs. `chonk` (~\$50–\$80/yr) + 3–5 yr lifecycle extension |
-| SRE Maintenance & Fine-Tune Cost | \$0 local | — | — | MTBI labor hrs + \$0 CURC / ~\$17 fine-tune (`[3, 4]`) |
+| Context-Wakeup Tokens ($N=60$) | 60 wake-ups | 33 wake-ups | −738,000 tok | `pilot_summary.json` (45.0% overall deflection; 0 false deflections) |
+| Cloud Wakeup Cost (Gemini / DeepSeek) | \$0.249 / \$0.449 | \$0.134 / \$0.242 | −46.1% | Exact accuracy parity (95.0% → 95.0%); Sonnet\* −\$0.556 (−33.2%) |
+| Prompt-Cache TTL Drift (>300 s) | 0 bursts | 3 sim. misses | +3 misses | `sim_cache_ttl_misses_over_300s` in `pilot_summary.json` |
+| `chonk` VRAM & Model-Swap Stalls | 7.87–10.69 GB | 1.45 GB idle | −6.42–9.24 GB | Avoids 2.04–2.13 s 9B↔14B swaps & 47–55 W active GPU (23 W idle) |
+| Shared-Prefill & 4-Node ATS Barrier | 7,873 ms/q ($k=1$) | 4,636 ms/q ($k=4$) | 1.70× faster | $k=2$: 1.38×; `node902` embed 1.09 s; 3-shard barrier 17.18 s (`node903` straggler) |
 
-### 6.4 Key Analytical Questions Evaluated by Pilot Data
+*\*Note: In `results/backend_comparison.csv`, the `openrouter_sonnet` control arm encountered 37/60 upstream API errors/rate-limits (logging `0 ms`, yielding `0.0 ms` raw median vs. `645.1 ms` `p50` across successful calls and `75.0% → 83.3%` accuracy). `local_chonk`, `gemini_flash`, and `openrouter_deepseek` completed 60/60 calls cleanly.*
 
-1. **Synchronous vs. Asynchronous Latency Regimes:** Against local ~2.5 s Step 2 models on `chonk`, `tev1` becomes net time-positive at $d > 3\%$, whereas routing synchronous tasks through legacy `node903` against a ~500 ms cloud Flash endpoint requires $d > 35\%$ unless mitigated by latency-weighted routing, hedged requests, or shared-prefill batching ($k \in \{2, 4, 8\}$).
-2. **Context-Wakeup ROI vs. Prompt-Cache TTL Expiration:** Deflecting routine OpenClaw events avoids 15k–60k token full-context turns (`[1]`), but stretching inter-escalation intervals past ~5-minute prompt-cache TTLs can trigger cache-miss prefill penalties on escalated turns; logging `upstream_cache_read_tokens` and `upstream_cache_creation_tokens` captures the true net USD delta.
-3. **Hardware Viability Frontier, Circular Sustainability & Multi-Step Reliability:** Benchmarking Orin NX (`node900–902`), legacy Tegra (`node903`), and retired x86 hardware establishes both the *economic accessibility floor* (minimum capital required for viable local gating) and the *environmental payoff* (operational joules plus avoided embodied carbon from extending depreciated silicon 3–5 years). Simultaneously, stratifying three-zone calibration (`[2]`) across `Q4_K_M` vs. `Q8_0` and multi-step agent DAG depth (`[5]`) distinguishes stateless ingress gates safe for 0.8B deflection from mid-loop/egress actions requiring Step 2 verification.
+### 6.4 Key Empirical Findings & Analytical Resolution
+
+1. **Empirical Validation of the Hardware Viability Frontier (Async Wins vs. Sync CPU-Fallback Wall):** Because the verified Jetson Nano 2GB fleet runs legacy L4T R32.7.6 / CUDA 10.2, stock Ollama falls back to ARM Cortex-A57 CPU inference (`size_vram=0`), producing 10.97 s single-item `p50` latency (4,339 ms/item cluster-amortized across 4 nodes; 260.34 s total). Against fast GPU/cloud Step 2 baselines (`qwen3.5:9b` 130.7 ms, `gemini-2.5-flash` 416.1 ms, `deepseek-chat` 1,141.7 ms), $T_1 > T_2$ violates Equation (2) for *synchronous* interactive calls—proving empirically that CUDA 10.2 Nano 2GB nodes belong strictly on **asynchronous** background lanes (ATS triage at 80% deflection, inbox triage at 70%, syslog filtering at 60%), whereas GPU-accelerated edge tiers (CUDA 10.2 `llama.cpp` offload or planned Phase 2 Orin NX upgrades) are required to cross the synchronous break-even curves.
+2. **Zero False Deflections, Calibrated Routing & Context-Wakeup ROI:** Across all six workflows and all four arms, `tev1:0.8b` produced **0 false deflections**, preserved exact accuracy parity (`90.0%` local, `95.0%` Gemini Flash and DeepSeek), and maintained solid probability calibration (**ECE 0.1052**, **Brier 0.0973**). Deflecting 27/60 routine events eliminated **738,000 context-wakeup tokens** (−46.1% cloud wakeup cost on Gemini Flash and DeepSeek) while incurring only 3 simulated >300 s prompt-cache TTL misses.
+3. **Workstation VRAM Isolation, Shared-Prefill Scaling & Straggler Dynamics:** Offloading background triage keeps `chonk`'s RX 9070 XT at 1.45 GB / 23 W idle instead of 7.87–10.69 GB / 47–55 W active with 2.04–2.13 s model-swap stalls. On the Nano 2GB edge tier, shared-prefill batching reduces per-question latency from 7,872.5 ms ($k=1$) to 5,725.2 ms ($k=2$, 1.38×) and 4,636.2 ms ($k=4$, 1.70×), while the 4-node ATS pipeline (`node902` embedding median 1,090.9 ms) exhibits a 17,182.1 ms parallel barrier governed by `node903` (17.0–17.7 s vs. 12.8–14.5 s on `node900`/`901`).
 
 ---
 
@@ -325,22 +328,22 @@ The LaTeX build (`jetson-tev-cluster-whitepaper.tex`) renders **Figure 2** direc
 
 ### 7.1 Known Constraints
 
-- **Ollama Protocol Support:** While native `/v1/systemone` operates reliably across the Jetson cluster nodes, legacy Ollama v0.35 builds on certain workstation targets exhibited JSON parsing defects on object formats. Upgrading and standardizing runtime versions across all lab daemons remains an ongoing operational priority.
-- **Edge Storage Endurance & SRE Maintenance Tax:** MicroSD card corruption on edge nodes under heavy random I/O (as observed during the `node902` maintenance event) and legacy OS quirks (`node903` Ubuntu 18.04 / kernel 4.9) demonstrate that depreciated hardware carries \$0 CapEx but non-zero operational TCO. Moving to NVMe M.2 solid-state storage and explicitly measuring Mean Time Between Interventions (MTBI) and SRE maintenance hours is essential for rigorous TCO accounting.
-- **Prompt-Cache TTL Trade-Off & Escalation Tax:** High deflection rates (80–90%) can stretch intervals between System 2 escalations past ~5-minute upstream/local prompt-cache TTLs, risking cache-miss prefill storms on escalated turns; similarly, interactive workloads must satisfy the net timing break-even condition ($T_1 < d \cdot T_2$), and multi-step agent loops must guard against compounding error across decision hops (`[5]`).
+- **Legacy CUDA 10.2 / Ollama GPU-Offload Cliff:** While native `/v1/systemone` operates reliably across all four Jetson Nano 2GB nodes, L4T R32.7.6 ships CUDA 10.2, forcing stock Ollama builds onto ARM Cortex-A57 CPU fallback (`size_vram=0`) and 10–106 s cold-start warmups. Unlocking sub-second synchronous edge gating requires either custom CUDA 10.2 `llama.cpp` GPU builds or Phase 2 Jetson Orin NX silicon.
+- **Edge Storage Endurance & SRE Maintenance Tax:** MicroSD card corruption under heavy random I/O (as observed during `node902` maintenance) and legacy Ubuntu 18.04 / kernel `4.9.337-tegra` quirks across the Nano 2GB fleet demonstrate that depreciated hardware carries \$0 CapEx but non-zero operational TCO. Moving to NVMe M.2 storage on Phase 2 nodes and tracking Mean Time Between Interventions (MTBI) and SRE maintenance hours remain essential for rigorous TCO accounting.
+- **Prompt-Cache TTL Trade-Off & Upstream API Variance:** High deflection rates (60–80%) stretch intervals between System 2 escalations past ~5-minute upstream prompt-cache TTLs (3 simulated misses in the $N=60$ pilot), and commercial APIs exhibit real-world reliability variance (37/60 rate-limited/errored baseline calls on `openrouter_sonnet`). Multi-step agent loops must also guard against compounding error across decision hops (`[5]`).
 
 ### 7.2 Architectural Roadmap
 
-1. **Minimal Empirical Pilot (Immediate Priority):** Replay 200–500 anonymized OpenClaw events across `node900–903` (see `EXPERIMENTS-AND-USE-CASES.md`) to populate three core empirical tables before expanding manuscript prose: (a) deflection rate and three-zone cost-weighted accuracy/ECE (`[2]`), (b) Orin NX vs. `node903` vs. `chonk`/Gemini Flash latency and $T_1 < d \cdot T_2$ break-even, and (c) avoided full-context wake-ups (15k–60k tokens), prompt-cache TTL impact, and `chonk` VRAM-swap savings.
-2. **Dual Orin NX 64 GB Upgrade & Hardware Viability Frontier:** Complete the NVMe/32 GB rebuild of `node902` and benchmark Orin NX (`node900–902`), legacy Tegra (`node903`), and depreciated CPU-only x86 hardware to establish a concrete **Hardware Viability Frontier** and circular-IT embodied+operational carbon model.
-3. **Native OpenClaw Integration & \$17 Domain Fine-Tuning Track:** Wire `agents.defaults.decisionModel` in `openclaw.json` directly to the Jetson cluster (`[1]`) and, where zero-shot `tev1:0.8b` exhibits miscalibration on Stash House / OpenClaw rubrics, apply a one-time ~\$17 domain fine-tune (`[3, 4]`)—or a \$0 run on CU Boulder CURC Alpine Trailhead GPUs—rather than incurring recurring cloud API spend.
-4. **Continuous Benchmarking & Evals:** Build automated latency, calibration, perturbation-audit (`[2]`), temporal multi-step DAG (`[5]`), and legacy-OS containment suites in `evals/` to benchmark `tev1:0.8b` against emerging edge architectures (e.g., SmolLM, Qwen2.5-0.5B, MobileLLM).
+1. **Scale Empirical Corpus ($N=60 \to 240\text{–}500$) & Re-Run Sonnet Arm:** Expand `evals/datasets/pilot_corpus.jsonl` beyond the initial $N=60$ pilot to tighten confidence intervals on ECE (`0.1052`), Brier (`0.0973`), and zero-false-deflection bounds, while re-running `openrouter_sonnet` with retry/backoff to remove the 37/60 rate-limit errors.
+2. **GPU-Offload Benchmark & Phase 2 Orin NX Hardware Viability Frontier:** Benchmark CUDA 10.2-compiled `llama.cpp` on the Jetson Nano 2GB Maxwell GPU alongside planned Phase 2 Orin NX NVMe nodes and depreciated x86 hardware to map the complete **Hardware Viability Frontier** and circular-IT embodied+operational carbon model.
+3. **Native OpenClaw Integration & \$17 Domain Fine-Tuning Track:** Wire `agents.defaults.decisionModel` in `openclaw.json` directly to the Jetson cluster (`[1]`) and, where zero-shot `tev1:0.8b` exhibits low deflection (e.g., 0% on `memory_compaction` and 10% on `tool_safety_gate`), apply a one-time ~\$17 domain fine-tune (`[3, 4]`)—or a \$0 run on CU Boulder CURC Alpine Trailhead GPUs—rather than incurring recurring cloud API spend.
+4. **Continuous Benchmarking & Evals:** Expand `evals/` with automated calibration, perturbation-audit (`[2]`), temporal multi-step DAG (`[5]`), and legacy-OS containment suites to benchmark `tev1:0.8b` against emerging edge architectures (e.g., SmolLM, Qwen2.5-0.5B, MobileLLM).
 
 ---
 
 ## 8. Conclusion
 
-The combination of the 4-node NVIDIA Jetson edge cluster (`node900`–`node903`), Tev decision models, and the OpenClaw orchestration host on `chonk` provides Bitsmasher Lab and CU Denver AI security research initiatives with a robust, energy-efficient, and air-gapped heuristic reflex layer. By offloading high-velocity classification from desktop GPUs to distributed edge nodes, the architecture achieves sub-second agent responsiveness while preserving workstation resources and strict data privacy.
+The combination of the 4-node NVIDIA Jetson Nano 2GB edge cluster (`node900`–`node903`), Tev decision models (`tev1:0.8b`), and the OpenClaw orchestration host on `chonk` provides Bitsmasher Lab and CU Denver AI security research initiatives with a robust, low-power, and air-gapped heuristic triage layer. Across our $N=60$ paired empirical pilot, local edge gating achieved up to 80% callout deflection (45.0% overall) with **zero false deflections**, exact Step 2 accuracy parity, well-calibrated probabilities (ECE `0.1052`, Brier `0.0973`), and **738,000 avoided context-wakeup tokens** (−46.1% cloud wakeup spend) while keeping `chonk`'s desktop GPU isolated and raw PII inside the lab perimeter. Simultaneously, documenting the CUDA 10.2 CPU-fallback latency wall establishes an honest empirical boundary between asynchronous cost/privacy deflection on depreciated 2 GB edge silicon and GPU-accelerated synchronous gating.
 
 **Broader Impacts:** Beyond single-lab performance, establishing an empirical Hardware Viability Frontier for sub-1 GB decision models directly addresses two coupled societal challenges: lowering the wealth barrier to private, capable agentic AI—enabling students, job seekers, public universities, clinics, and independent researchers to run high-volume workflows such as local opportunity screening or inbox triage on modest or depreciated silicon rather than paying recurring cloud API rent—while extending hardware lifecycles to reduce e-waste, embodied carbon, and reliance on perpetual new semiconductor extraction.
 

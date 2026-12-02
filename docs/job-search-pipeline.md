@@ -69,9 +69,9 @@ To maximize shared-prefill efficiency and parallelize across heterogeneous edge 
 
 | Edge Node | IP / Hardware | Shared-Prefill 2-Question Shard | Rubric Role / Weight |
 | :--- | :--- | :--- | :--- |
-| **`node900`** | `10.10.12.90` (Jetson Orin NX) | `clearance_blocker`, `location_comp_fit` | Binary gate (`disqualify`/`ok`) + Pillar 5 (**15%**) |
-| **`node901`** | `10.10.12.91` (Jetson Orin NX) | `cloud_security`, `telemetry_secops` | Pillar 1 (**25%**) + Pillar 2 (**20%**) |
-| **`node903`** | `10.10.12.93` (Legacy Tegra SoC) | `ai_agents_stack`, `architecture_leadership` | Pillar 3 (**25%**) + Pillar 4 (**15%**) |
+| **`node900`** | `10.10.12.90` (Jetson Nano 2GB) | `clearance_blocker`, `location_comp_fit` | Binary gate (`disqualify`/`ok`) + Pillar 5 (**15%**) |
+| **`node901`** | `10.10.12.91` (Jetson Nano 2GB) | `cloud_security`, `telemetry_secops` | Pillar 1 (**25%**) + Pillar 2 (**20%**) |
+| **`node903`** | `10.10.12.93` (Jetson Nano 2GB) | `ai_agents_stack`, `architecture_leadership` | Pillar 3 (**25%**) + Pillar 4 (**15%**) |
 
 - **Continuous Probability-Weighted Expectation:** Rather than snapping to coarse discrete buckets, each 4-level pillar (`strong=1.0`, `moderate=0.6`, `weak=0.2`, `none=0.0`) computes a continuous expected score from its calibrated `choice` probability distribution:
   $$\text{Score} = \sum_{p=1}^{5} w_p \sum_{k \in \{\text{strong, moderate, weak, none}\}} v_k \cdot P_p(k)$$
