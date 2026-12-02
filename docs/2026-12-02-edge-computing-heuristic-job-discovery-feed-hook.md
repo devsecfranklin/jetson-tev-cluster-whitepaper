@@ -6,5 +6,7 @@ We wanted to see how far we could flip that model using **System 1 vs. System 2*
 
 In my new Pulse article, I break down the economics of **callout deflection**, why raw edge tokens-per-second matter less than eliminating "context-wakeup" overhead, and how local triage restores a zero-egress privacy boundary for personal data.
 
-Read the companion piece below, or dive straight into the full architecture, Python heuristic gate code, and cluster benchmarks on Bitsmasher Lab:
-🔗 **Canonical Technical Post:** <https://www.bitsmasher.net/research/blog/2026-12-02-edge-computing-heuristic-job-discovery.html>
+Read the companion piece below, or dive straight into the full architecture, Python heuristic gate code, empirical cluster benchmarks, and white paper:
+
+- 🔗 **Canonical Technical Post:** <https://www.bitsmasher.net/research/blog/2026-12-02-edge-computing-heuristic-job-discovery.html>
+- 📄 **Technical White Paper (`v1.3.0-empirical` + PDF):** <https://github.com/devsecfranklin/jetson-tev-cluster-whitepaper/releases/tag/v1.3.0-empirical>
