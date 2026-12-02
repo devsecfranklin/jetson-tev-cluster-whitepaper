@@ -23,7 +23,7 @@ canonical_tex: "jetson-tev-cluster-whitepaper.tex"
 data_files:
   - "results/task_completion_times.csv"
 bibtex: "mybib.bib"
-repository: "https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper"
+repository: "https://github.com/devsecfranklin/jetson-tev-cluster-whitepaper"
 ---
 
 # Edge-Accelerated Heuristic Triage: Operating Tev Decision Models on an NVIDIA Jetson Cluster
@@ -34,7 +34,7 @@ repository: "https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper"
 **Engineering Contributors:** Bitsmasher Lab Research Engineering  
 **Date:** December 2, 2026  
 **Status:** Working Draft (v1.2-draft)  
-**Repository:** `https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper`  
+**Repository:** `https://github.com/devsecfranklin/jetson-tev-cluster-whitepaper`  
 
 ---
 
