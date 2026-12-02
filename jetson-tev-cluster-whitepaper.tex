@@ -189,7 +189,7 @@
     \begin{center}
         {\normalsize\scshape\color{darkblue} University of Colorado Denver \& Bitsmasher Lab Technical White Paper}\\[6pt]
         {\LARGE\bfseries \papertitle\par}\vspace{9pt}
-        {\normalsize\bfseries Franklin E. Diaz\textsuperscript{1,2} \,and\, Bitsmasher Lab Research Engineering \& OpenClaw Agent Systems\textsuperscript{2}}\\[4pt]
+        {\normalsize\bfseries Franklin E. Diaz\textsuperscript{1,2} \,and\, Bitsmasher Lab Research Engineering\textsuperscript{2}}\\[4pt]
         {\small \textsuperscript{1}Business School, Information Systems, University of Colorado Denver (Office: BUS 6204) \quad $\cdot$ \quad \textsuperscript{2}Bitsmasher Lab}\\[2pt]
         {\footnotesize\color{medgray} Principal Investigator: \href{mailto:franklin.diaz@ucdenver.edu}{franklin.diaz@ucdenver.edu} \,|\, \href{mailto:franklin@bitsmasher.net}{franklin@bitsmasher.net} \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0000-0003-4586-8500}{0000-0003-4586-8500}}\\[2pt]
         {\footnotesize\color{medgray} Date: December 2, 2026 \quad $\cdot$ \quad Status: Working Draft (v1.2-draft) \quad $\cdot$ \quad \href{https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper}{github.com/n0ctilucent/jetson-tev-cluster-whitepaper}}
@@ -201,7 +201,7 @@
         \small
         \noindent\textbf{\color{darkblue}Abstract---}High-frequency triage in local autonomous multi-agent environments creates severe VRAM contention, inference latency, and thermal overhead when routed through primary generative large language models ($14\text{B}+$ parameters). This white paper details the deployment of a 4-node NVIDIA Jetson edge cluster (\code{node900}--\code{node903}) operating specialized Tev decision models (\code{tev1:0.8b}) via the Jev \cpath{/v1/systemone} protocol in conjunction with an OpenClaw orchestration instance on the \code{chonk} workstation host. By establishing a Dual-Tier Cognitive Architecture separating sub-$100\,\text{ms}$, sub-$15\,\text{W}$ edge heuristic reflexes (System~1) from heavyweight workstation or cloud deliberation (System~2 / ``Step~2''), the subsystem is designed to reduce end-to-end task-completion time, eliminate desktop GPU memory fragmentation, enforce deterministic typed outputs, and preserve air-gapped data privacy across the lab perimeter. We formalize a paired A/B evaluation comparing \textbf{WITH \code{tev1}} versus \textbf{WITHOUT \code{tev1}} across task-completion latency, deflection economics, prompt-cache TTL trade-offs, and legacy-hardware viability.
         \par\vspace{4pt}
-        \noindent\textbf{\color{darkblue}Keywords:} Edge AI, NVIDIA Jetson, Tev Decision Models, Jev Protocol, OpenClaw, Dual-Tier Cognitive Architecture, Multi-Agent Triage, AI Systems Economics.
+        \noindent\textbf{\color{darkblue}Keywords:} Edge AI, NVIDIA Jetson, Tev Decision Models, Jev Protocol, OpenClaw, Dual-Tier Cognitive Architecture, AI Systems Economics, Circular IT.
     \end{quote}
     \vspace{2pt}
     \noindent\color{lightgray}\rule{\linewidth}{0.5pt}\color{black}
@@ -213,11 +213,12 @@
 %%% SECTION 1 %%%
 \section{Executive Summary}
 
-As local autonomous multi-agent environments scale in complexity, high-frequency decisioning presents a severe architectural bottleneck. Traditional agent architectures route every intermediate triage decision---such as filtering telemetry streams, classifying inbound messages, or verifying tool execution safety rubrics---through primary generative large language models ($14\text{B}+$ parameters). This pattern leads to two critical failure modes on local developer workstations:
+As local autonomous multi-agent environments scale in complexity, high-frequency decisioning presents a severe architectural and economic bottleneck. Traditional agent architectures route every intermediate triage decision---such as filtering telemetry streams, classifying inbound messages, or verifying tool execution safety rubrics---through primary generative large language models ($14\text{B}+$ parameters). This pattern leads to three compounding failure modes:
 
 \begin{enumerate}
     \item \textbf{VRAM Exhaustion \& Resource Contention:} Desktop GPUs (such as the $16\,\text{GB}$ Radeon RX 9070 XT on \code{chonk}) experience severe memory fragmentation when multiplexing heavyweight context windows (e.g., $32\text{k}\text{--}64\text{k}$ KV caches) with continuous background triage tasks.
     \item \textbf{Inference Latency \& Energy Inefficiency:} Generating conversational text tokens to answer simple binary or categorical routing questions introduces $1\text{--}5\,\text{s}$ round-trip latencies and excessive thermal overhead for queries that require only a probability scalar or discrete classification.
+    \item \textbf{Hardware Scarcity, Equitable Access \& Circular Computing:} Surging DRAM, NAND/NVMe, and GPU capital costs reinforce an industry assumption that capable agentic AI requires either $64\text{--}128\,\text{GB}$ workstations or perpetual cloud API rent---quietly locking out public universities, students, small clinics, and independent researchers while accelerating premature hardware obsolescence. Running sub-$1\,\text{GB}$ decision models (\code{tev1:0.8b}) decouples routine agentic gating from the memory/storage price wall and extends the useful life of modest or depreciated silicon organizations already own.
 \end{enumerate}
 
 To resolve this bottleneck, Bitsmasher Lab has deployed a dedicated \textbf{NVIDIA Jetson edge cluster} running specialized \textbf{Tev decision models} (\code{tev1:0.8b}). Operating via the \textbf{Jev \code{/v1/systemone} protocol}, this infrastructure establishes a \textbf{Dual-Tier Cognitive Architecture}:
@@ -358,7 +359,7 @@ The edge inference tier consists strictly of four NVIDIA Jetson nodes: three Jet
     \item \textbf{OpenClaw $\leftrightarrow$ Jetson Orchestration:} The OpenClaw runtime on \code{chonk} (\code{10.10.8.60}) acts as the control plane and System~2 execution host, dispatching high-frequency triage and gating queries to \code{node900}--\code{node903} over the local lab network without contending for \code{chonk}'s $16\,\text{GB}$ desktop VRAM.
     \item \textbf{Workstation-Backed Storage:} Model artifacts, evaluation traces, and lab backups are hosted on \code{chonk}'s local storage volumes (exported to lab subnets via NFS as needed), keeping the four Jetson edge nodes lightweight and stateless.
     \item \textbf{Thermal \& Power Envelope:} Each Orin~NX module draws between $10\,\text{W}$ and $15\,\text{W}$ under active inference load, allowing 24/7 continuous triage operations at a fraction of desktop idle power.
-    \item \textbf{Node Redundancy:} All four edge inference endpoints (\code{node900}--\code{node903}) expose standard HTTP sockets on port \code{11434}, enabling client-side stateless round-robin load distribution and automatic failover when an individual node is offline or under maintenance.
+    \item \textbf{Node Redundancy \& Role Specialization:} All four edge inference endpoints (\code{node900}--\code{node903}) expose standard HTTP sockets on port \code{11434}, supporting both homogeneous stateless round-robin load distribution and \emph{role-specialized heterogeneous topologies}---for example, dedicating \code{node902} to dense embeddings (\code{nomic-embed-text}) while sharding parallel \code{tev1:0.8b} rubrics across \code{node900}, \code{node901}, and \code{node903} (Section~\ref{sec:opp-triage}).
 \end{itemize}
 
 %%% SECTION 3 %%%
@@ -483,6 +484,20 @@ Tev provides an instantaneous policy check before yielding execution to the agen
 
 During agent ``dreaming'' and memory flush cycles, hundreds of raw interaction traces are evaluated. Tev acts as an automated filter, ranking interaction candidates by durability value before promoting high-signal facts into long-term \code{MEMORY.md} registers.
 
+\subsection{Multi-Stage Opportunity Triage (\texttt{job\_scout.py} + \texttt{jetson\_scorer.py})}
+\label{sec:opp-triage}
+
+A high-volume, asynchronous production workload illustrating \textbf{role-specialized heterogeneous execution} across all four Jetson nodes is the lab's automated opportunity-scouting pipeline, which filters public Applicant Tracking System (ATS) feeds before invoking metered Step~2 frontier models for document tailoring:
+
+\begin{itemize}
+    \item \textbf{Stage~0 (Public ATS Ingestion):} \code{job\_scout.py} polls unauthenticated JSON endpoints (Ashby, Greenhouse, Lever, Remotive, Arbeitnow); a representative production scan ingested $7{,}763$ raw postings ($7{,}556$ deduplicated) and applied deterministic heuristics to retain $320$ qualified candidates ($13{,}939$ public postings cached locally).
+    \item \textbf{Stage~1a (Edge Embeddings on \code{node902}):} \code{node902} (\code{10.10.12.92}) serves \code{nomic-embed-text} (\code{keep\_alive: "30m"}) to compute dense cosine similarity against a cached candidate capability profile.
+    \item \textbf{Stage~1b (Parallel Sharded \code{tev1:0.8b} on \code{node900}/\code{901}/\code{903}):} \code{jetson\_scorer.py} dispatches six structured \code{choice} rubric criteria as three parallel two-question \cpath{/v1/systemone} shards via \code{ThreadPoolExecutor} (hard eligibility/disqualifier gate + five weighted domain pillars). Continuous $0$--$100$ scores are computed via \emph{probability-weighted expectation} over calibrated \code{choice} distributions (\code{strong}$=1.0$, \code{moderate}$=0.6$, \code{weak}$=0.2$, \code{none}$=0.0$) at \code{output\_tokens}$=0$, routing postings into \code{DISQUALIFY}, \code{DEFER} ($<65$), \code{TAILOR} ($65$--$79$), or \code{APPLY} ($\ge 80$).
+    \item \textbf{Stage~2 (Step~2 Escalation):} Only shortlisted \code{APPLY}/\code{TAILOR} candidates wake up metered cloud Step~2 models (\code{evaluator.py} via OpenRouter) with full multi-file \LaTeX{} resume context for anti-hallucinatory verification and tailoring.
+\end{itemize}
+
+\noindent\textbf{Straggler \& Batching Takeaway:} Because the three parallel shards synchronize on a thread-pool barrier, wall-clock scoring time per candidate is governed by $\max(T_{900}, T_{901}, T_{903})$---making this live workload a concrete, zero-PII demonstration of both shared-prefill $2$-question batching and the legacy \code{node903} straggler effect evaluated in Section~\ref{sec:results}.
+
 %%% SECTION 5 %%%
 \section{Security \& Privacy Advantages}
 
@@ -504,7 +519,7 @@ Deploying Tev models to dedicated on-premise edge silicon provides fundamental a
 The core empirical premise of Project~Tev is a \textbf{paired A/B ablation} comparing identical OpenClaw agent workloads executed \textbf{WITHOUT \code{tev1}} versus \textbf{WITH \code{tev1}} in front of heavyweight System~2 (``Step~2'') models:
 
 \begin{itemize}
-    \item \textbf{Control Arm (WITHOUT \code{tev1} --- Step~2 Only):} Every triage, safety-gating, memory-compaction, telemetry-filtering, and complexity-routing prompt is dispatched directly to the configured Step~2 model---either locally on \code{chonk} (\code{qwen3.6}, \code{devstral-small-2}) or via upstream cloud APIs (Gemini, Vertex~AI, OpenRouter).
+    \item \textbf{Control Arm (WITHOUT \code{tev1} --- Step~2 Only):} Every triage, safety-gating, memory-compaction, telemetry-filtering, and complexity-routing prompt is dispatched directly to the configured Step~2 model---either locally on \code{chonk} (\code{qwen3.6}, \code{devstral-small-2}) or via upstream cloud APIs (Google Gemini~\cite{geminiteam2023gemini}, Vertex~AI, OpenRouter; exact API model snapshots and query dates are recorded per run in \cpath{decision\_audit.jsonl}).
     \item \textbf{Treatment Arm (WITH \code{tev1} --- System~1 + Step~2 Escalation):} Every decision first passes through \code{tev1:0.8b} (\cpath{POST /v1/systemone}) on \code{node900}--\code{node903} using cost-weighted three-zone routing~\cite{delaunay2026systemone} (Auto-Reject $< \tau_{\text{low}}$, Escalate $[\tau_{\text{low}}, \tau_{\text{high}}]$, Auto-Approve $> \tau_{\text{high}}$). The Step~2 model is invoked \emph{only} on escalated tasks.
 \end{itemize}
 
@@ -528,8 +543,8 @@ Figure~\ref{fig:task-completion} pairs the data-driven task-completion compariso
     ybar,
     width=0.96\linewidth,
     height=5.2cm,
-    bar width=7pt,
-    symbolic x coords={Inbox,Safety,Memory,Syslog,Routing},
+    bar width=5.8pt,
+    symbolic x coords={Inbox,Safety,Memory,Syslog,Routing,ATS},
     xtick=data,
     x tick label style={font=\scriptsize},
     y tick label style={font=\scriptsize},
@@ -627,6 +642,7 @@ Tool-Execution Safety Gate   & Sync  & --- & --- & --- & --- & --- & --- \\
 Memory Compaction            & Async & --- & --- & --- & --- & --- & --- \\
 Syslog / Telemetry Filtering & Async & --- & --- & --- & --- & --- & --- \\
 Complexity Routing           & Sync  & --- & --- & --- & --- & --- & --- \\
+Opportunity Triage (ATS)     & Async & --- & --- & --- & --- & --- & --- \\
 \midrule
 Total / Weighted Mean        & ---   & --- & --- & --- & --- & --- & --- \\
 \bottomrule
@@ -649,7 +665,7 @@ Evaluation Dimension & Step~2 Only (No \code{tev1}) & With \code{tev1} + Step~2 
 Full-Context Wake-Ups ($15\text{k}$--$60\text{k}$ tok) & --- & --- & --- & \cpath{decision\_audit.jsonl} (\cpath{context\_tokens\_avoided}) \\
 Upstream Prompt-Cache Hit Rate (\%) & --- & --- & --- & Cache-TTL drift (\cpath{seconds\_since\_last\_s2\_call} vs.\ $5\,\text{min}$) \\
 \code{chonk} VRAM Swaps / KV Evictions & --- & --- & --- & \code{rocm-smi} + reclaimed developer wait min/wk \\
-Energy per 1,000 Decisions (kJ) & --- & --- & --- & \code{tegrastats} vs.\ \code{chonk} board power ($\sim$\$50--\$80/yr) \\
+Energy \& Embodied Carbon ($\text{kJ}$ / $\text{gCO}_2\text{e}$) & --- & --- & --- & \code{tegrastats} vs.\ \code{chonk} ($\sim$\$50--\$80/yr) + $3$--$5$\,yr lifecycle extension \\
 SRE Maintenance \& Fine-Tune Cost & \$0 local & --- & --- & MTBI labor hrs + \$0 CURC / $\sim$\$17 fine-tune~\cite{elmghari2026jev,together2026tev1} \\
 \bottomrule
 \end{tabularx}
@@ -662,7 +678,7 @@ Once populated via \code{evals/}, the paired measurements in Figure~\ref{fig:tas
 \begin{enumerate}
     \item \textbf{Synchronous vs.\ Asynchronous Latency Regimes:} Panel~(b) of Figure~\ref{fig:task-completion} shows that against local $2.5\,\text{s}$ Step~2 models on \code{chonk}, \code{tev1} becomes net time-positive at $d > 3\%$, whereas routing synchronous tasks through legacy \code{node903} against a $500\,\text{ms}$ cloud Flash endpoint requires $d > 35\%$ (unless mitigated by latency-weighted routing, hedged requests, or shared-prefill batching of $k \in \{2,4,8\}$ rubric checks).
     \item \textbf{Context-Wakeup ROI vs.\ Prompt-Cache TTL Expiration:} Deflecting routine OpenClaw events avoids $15\text{k}$--$60\text{k}$ token full-context turns~\cite{atnagulov2026openclaw}, but stretching inter-escalation intervals past $\sim 5$-minute prompt-cache TTLs can trigger cache-miss prefill penalties on escalated turns; logging \cpath{upstream\_cache\_read\_tokens} and \cpath{upstream\_cache\_creation\_tokens} captures the true net USD delta.
-    \item \textbf{Multi-Step Reliability \& Hardware Viability Floor:} Stratifying three-zone calibration~\cite{delaunay2026systemone} across \code{Q4\_K\_M} vs.\ \code{Q8\_0} and multi-step agent DAG depth~\cite{wang2026temporal} distinguishes stateless ingress gates safe for $0.8\text{B}$ deflection from mid-loop/egress actions requiring Step~2 verification.
+    \item \textbf{Hardware Viability Frontier, Circular Sustainability \& Multi-Step Reliability:} Benchmarking Orin~NX (\code{node900}--\code{node902}), legacy Tegra (\code{node903}), and retired x86 hardware establishes both the \emph{economic accessibility floor} (minimum capital required for viable local gating) and the \emph{environmental payoff} (operational joules plus avoided embodied carbon from extending depreciated silicon $3$--$5$ years). Simultaneously, stratifying three-zone calibration~\cite{delaunay2026systemone} across \code{Q4\_K\_M} vs.\ \code{Q8\_0} and multi-step DAG depth~\cite{wang2026temporal} distinguishes stateless ingress gates safe for $0.8\text{B}$ deflection from mid-loop/egress actions requiring Step~2 verification.
 \end{enumerate}
 
 %%% SECTION 7 %%%
@@ -685,12 +701,14 @@ Once populated via \code{evals/}, the paired measurements in Figure~\ref{fig:tas
     \item \textbf{Continuous Benchmarking \& Evals:} Build automated latency, calibration, perturbation-audit~\cite{delaunay2026systemone}, temporal multi-step DAG~\cite{wang2026temporal}, and legacy-OS containment suites in \code{evals/} to benchmark \code{tev1:0.8b} against emerging edge architectures (e.g., SmolLM, Qwen2.5-0.5B, MobileLLM).
 \end{enumerate}
 
-%%% SECTION 7 %%%
+%%% SECTION 8 %%%
 \section{Conclusion}
 
 The combination of the 4-node NVIDIA Jetson edge cluster (\code{node900}--\code{node903}), Tev decision models, and the OpenClaw orchestration host on \code{chonk} provides Bitsmasher Lab and CU Denver AI security research initiatives with a robust, energy-efficient, and air-gapped heuristic reflex layer. By offloading high-velocity classification from desktop GPUs to distributed edge nodes, the architecture achieves sub-second agent responsiveness while preserving workstation resources and strict data privacy.
 
-%%% SECTION 8 %%%
+\textbf{Broader Impacts:} Beyond single-lab performance, establishing an empirical Hardware Viability Frontier for sub-$1\,\text{GB}$ decision models directly addresses two coupled societal challenges: lowering the wealth barrier to private, capable agentic AI---enabling students, job seekers, public universities, clinics, and independent researchers to run high-volume workflows such as local opportunity screening or inbox triage on modest or depreciated silicon rather than paying recurring cloud API rent---while extending hardware lifecycles to reduce e-waste, embodied carbon, and reliance on perpetual new semiconductor extraction.
+
+%%% SECTION 9 %%%
 \section{Funding Disclosure, Institutional Affiliation \& Compliance}
 
 {\footnotesize
@@ -699,6 +717,7 @@ The combination of the 4-node NVIDIA Jetson edge cluster (\code{node900}--\code{
     \item \textbf{Funding Status \& Federal Grant Compliance:} The baseline architecture, hardware deployment (\code{chonk} and \code{node900}--\code{node903}), and empirical design documented in this working draft were \textbf{independently self-funded} on private on-premises laboratory equipment; \textbf{no direct federal grant funds were expended} in the production of this draft. This work informs ongoing federal and institutional sponsored-project proposals routed through the \textbf{University of Colorado Denver Office of Grants and Contracts (OGC)} and \textbf{Research Development Office (RDO)} (including National Science Foundation Secure and Trustworthy Cyberspace [NSF SaTC] and cloud research credit programs). In accordance with \textbf{2~CFR Part~200} and \textbf{NSF Proposal \& Award Policies \& Procedures Guide (PAPPG)} requirements, any subsequent phases, derivative publications, or benchmark evaluations supported by federal awards or shared federally subsidized HPC infrastructure (such as the University of Colorado Research Computing Alpine cluster, jointly funded by CU Boulder, CU Anschutz, CSU, and NSF Award~\code{\#2201538}) will explicitly cite all applicable federal award numbers.
     \item \textbf{Federal Disclaimer:} \emph{Any opinions, findings, and conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the University of Colorado Denver, the National Science Foundation, or any other funding agency.}
     \item \textbf{Conflict of Interest (COI) Disclosure:} The Principal Investigator maintains current institutional Conflict of Interest disclosures through the University of Colorado electronic Research Administration (\cpath{era.cu.edu}) system and completed CU Denver OGC sponsored-projects compliance training. This work represents independent academic and laboratory research distinct from commercial employment affiliations.
+    \item \textbf{Use of Generative AI and AI-Assisted Tools:} During the preparation of this manuscript and its supporting engineering artifacts, the author used Google Gemini models (via Google Antigravity) and local OpenClaw agent tooling to assist with experimental design refinement, GNU Autotools and \LaTeX/\code{pgfplots} build scaffolding, script drafting, and editorial polishing. All architectural decisions, laboratory infrastructure configurations, empirical measurements, citations, and analytical claims were independently reviewed, verified, and approved by the human author, who assumes sole responsibility for the accuracy and integrity of this work.
 \end{itemize}
 }
 

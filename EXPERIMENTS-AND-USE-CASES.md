@@ -95,6 +95,7 @@ Log every decision event in both arms (via the live OpenClaw `agents.defaults.de
 | Memory Compaction (`MEMORY.md`) | Async | — | — | — | — | — | — | — |
 | Syslog / Telemetry Filtering | Async | — | — | — | — | — | — | — |
 | OpenClaw Complexity Routing | Sync | — | — | — | — | — | — | — |
+| Opportunity Triage (ATS — `scouted_cache.json`) | Async | — | — | — | — | — | — | — |
 | **Total / Weighted Mean** | — | — | — | — | — | — | — | — |
 
 ---
@@ -265,6 +266,13 @@ These experiments directly bridge the Jetson/Tev edge cluster with the **CU Denv
 ### Use Case 5 — Automated Grant Solicitation & arXiv Preprint Screening
 - **Pipeline:** Periodically ingest new NSF/ONR/DOE funding announcements and daily arXiv `cs.CR` / `cs.AI` abstracts; score relevance to CU Denver / Bitsmasher Lab research tracks (`agent_credential_security`, `edge_inference`, `identity_federation`, `irrelevant`) on the Jetson cluster before invoking System 2 to draft briefs.
 
+### Use Case 6 — Multi-Stage ATS Opportunity Triage (`job_scout.py` + `jetson_scorer.py`)
+- **Pipeline:** Role-specialized 4-node asynchronous production workload filtering public ATS JSON feeds (Ashby, Greenhouse, Lever, Remotive, Arbeitnow — 7,763 raw → 7,556 deduplicated → 320 qualified postings in a representative scan; 13,939 public postings cached in `scouted_cache.json`).
+  - *Stage 1a (`node902`):* Dense cosine similarity via `nomic-embed-text` (`keep_alive: "30m"`).
+  - *Stage 1b (`node900`, `node901`, `node903`):* Six `choice` criteria fanned out as **three parallel two-question `/v1/systemone` shards** (`ThreadPoolExecutor`), scoring 0–100 via probability-weighted expectation (`strong=1.0`, `moderate=0.6`, `weak=0.2`, `none=0.0`) at `output_tokens: 0` with hard `DISQUALIFY` gating and three-tier routing (`APPLY ≥ 80`, `TAILOR 65–79`, `DEFER < 65`).
+  - *Stage 2 (`evaluator.py` via OpenRouter):* Only shortlisted `APPLY`/`TAILOR` postings wake up metered Step 2 models with multi-file LaTeX resume context.
+- **Experiment Tie-In:** Immediately reproducible **zero-PII async batch benchmark** for Exp 0 (320 qualified postings WITHOUT `tev1` vs. WITH `tev1`), Exp 9 (2-question shared-prefill batching), and Exp 1 (barrier latency $\max(T_{900}, T_{901}, T_{903})$ governed by legacy `node903`, using existing `jetson_telemetry` fields `embed_ms`, `tev1_node_ms`, `wall_ms`).
+
 ---
 
 ## Part 4: Suggested `evals/` Harness Structure for Reproducibility
@@ -275,6 +283,7 @@ To turn these experiments into reproducible white-paper artifacts (and Zenodo/Gi
 evals/
 ├── datasets/
 │   ├── openclaw_pilot_replay.jsonl # 200–500 anonymized real OpenClaw events (Pilot Sprint)
+│   ├── ats_qualified_sample.jsonl  # Zero-PII public ATS subset (320 qualified from scouted_cache.json)
 │   ├── bills_sample.jsonl          # Anonymized/synthetic billing triage set
 │   ├── tool_safety_rubric.jsonl    # Safe vs. destructive shell/IaC commands
 │   ├── secret_disambig.jsonl       # Real/synthetic secrets vs. benign hashes

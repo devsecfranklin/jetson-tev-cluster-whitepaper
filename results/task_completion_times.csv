@@ -4,3 +4,4 @@ tool_safety_gate,Safety,sync,0,0,0,0,0
 memory_compaction,Memory,async,0,0,0,0,0
 syslog_filtering,Syslog,async,0,0,0,0,0
 complexity_routing,Routing,sync,0,0,0,0,0
+ats_opportunity_triage,ATS,async,0,0,0,0,0
