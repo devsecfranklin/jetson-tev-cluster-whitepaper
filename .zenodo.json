@@ -1,0 +1,33 @@
+{
+  "title": "Edge-Accelerated Heuristic Triage: Operating Tev Decision Models on an NVIDIA Jetson Cluster",
+  "description": "Technical white paper, reproducible experimental protocol (Experiments 0-14), CSV-driven pgfplots evaluation framework, GNU Autotools LaTeX build system, and sanitized reference source code for operating sub-1B Tev decision models (tev1:0.8b) across a 4-node NVIDIA Jetson edge cluster (node900-node903) via the Jev /v1/systemone protocol in front of System 2 (Step 2) workstation and cloud models. Evaluates paired WITH vs. WITHOUT tev1 task-completion latency, Escalation Tax break-even (d > T1/T2), context-wakeup ROI, prompt-cache TTL drift, legacy-hardware containment, and the Hardware Viability Frontier for circular IT.",
+  "upload_type": "publication",
+  "publication_type": "workingpaper",
+  "creators": [
+    {
+      "name": "Diaz, Franklin E.",
+      "affiliation": "University of Colorado Denver (Business School, Information Systems) & Bitsmasher Lab",
+      "orcid": "0000-0003-4586-8500"
+    }
+  ],
+  "access_right": "open",
+  "license": "MIT",
+  "keywords": [
+    "Edge AI",
+    "NVIDIA Jetson",
+    "Tev Decision Models",
+    "Jev Protocol",
+    "OpenClaw",
+    "Dual-Tier Cognitive Architecture",
+    "AI Systems Economics",
+    "Circular IT",
+    "Multi-Agent Systems"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/n0ctilucent/jetson-tev-cluster-whitepaper",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

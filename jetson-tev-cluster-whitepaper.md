@@ -57,6 +57,7 @@ As local autonomous multi-agent environments scale in complexity, high-frequency
 3. **Hardware Scarcity, Equitable Access & Circular Computing:** Surging DRAM, NAND/NVMe, and GPU capital costs reinforce an industry assumption that capable agentic AI requires either 64–128 GB workstations or perpetual cloud API rent—quietly locking out public universities, students, small clinics, and independent researchers while accelerating premature hardware obsolescence. Running sub-1 GB decision models (`tev1:0.8b`) decouples routine agentic gating from the memory/storage price wall and extends the useful life of modest or depreciated silicon organizations already own.
 
 To resolve this bottleneck, Bitsmasher Lab has deployed a dedicated **NVIDIA Jetson edge cluster** running specialized **Tev decision models** (`tev1:0.8b`). Operating via the **Jev `/v1/systemone` protocol**, this infrastructure establishes a **Dual-Tier Cognitive Architecture**:
+
 - **System 1 (Edge Heuristic Reflex):** Sub-100ms, low-power (<15W/node) distributed classification and probability scoring across edge nodes.
 - **System 2 / "Step 2" (Workstation & Cloud Deliberation):** Deep reasoning, code generation, and complex trajectory execution hosted on the primary workstation GPU (`qwen3.6`, `devstral-small-2` on `chonk`) or upstream cloud models (Gemini, Vertex AI, OpenRouter).
 
@@ -102,6 +103,7 @@ flowchart TB
 | **jetson-node04 (`node903`)** | NVIDIA Tegra SoC | aarch64, Ubuntu 18.04 LTS (kernel 4.9.337-tegra), 60 GB eMMC | Edge application runtime & auxiliary decisioning (`10.10.12.93:11434`) |
 
 ### 2.2 OpenClaw Integration, Storage & Network Fabric
+
 - **OpenClaw <-> Jetson Orchestration:** The OpenClaw runtime on `chonk` (`10.10.8.60`) acts as the control plane and System 2 execution host, dispatching high-frequency triage and gating queries to the 4-node Jetson pool (`node900`–`node903`) over the local lab network without contending for `chonk`'s 16 GB desktop VRAM.
 - **Workstation-Backed Storage:** Model artifacts, evaluation traces, and lab backups are hosted on `chonk`'s local storage volumes (exported to lab subnets via NFS as needed), keeping the four Jetson edge nodes lightweight and stateless.
 - **Thermal & Power Envelope:** Each Orin NX module draws between 10W and 15W under active inference load, allowing 24/7 continuous triage operations at a fraction of desktop idle power.
@@ -114,14 +116,17 @@ flowchart TB
 The core intelligence powering the edge tier is the **Tev model family** (primarily `tev1:0.8b`), an open-weight, Jev-inspired decision model family engineered specifically for fast, deterministic heuristic classification rather than conversational prose generation [1, 3, 4].
 
 ### 3.1 Model Characteristics
+
 - **Parameter Footprint:** ~800 Million parameters (quantized Q4_K_M / Q8_0), requiring ~500 MB to 1.2 GB of unified RAM.
 - **Latency Profile:** Sub-80ms evaluation on Orin NX Ampere Tensor Cores.
 - **Context Handling:** Optimized for concise state injection (256 to 2,048 tokens), matching the typical footprint of email headers, syslog alerts, or agent action prompts.
 
 ### 3.2 The Jev Protocol (`/v1/systemone`)
+
 Unlike conversational chat completion endpoints (`/v1/chat/completions`) that generate token streams, Tev communicates via the **Jev Protocol** at `/v1/systemone`. This protocol accepts a contextual `state` block and an array of structured evaluation `questions`, returning machine-readable JSON probabilities and category decisions.
 
 #### API Request Structure
+
 ```json
 POST http://10.10.12.90:11434/v1/systemone
 Content-Type: application/json
@@ -139,11 +144,13 @@ Content-Type: application/json
 ```
 
 #### Evaluation Primitives
+
 The protocol defines two foundational primitive types:
 
 1. **`noul` (Continuous Probability Scoring):**
    - Evaluates a hypothesis against the state text and returns a normalized float probability score `[0.0, 1.0]`.
    - Used for threshold-based gating, anomaly detection, and relevance filtering.
+
    ```json
    {
      "answers": {
@@ -156,6 +163,7 @@ The protocol defines two foundational primitive types:
 
 2. **`choice` (Structured Multi-Class Taxonomy):**
    - Evaluates state text against an explicit dictionary of categorical criteria, returning the winning label and confidence metric.
+
    ```json
    {
      "category": {
@@ -171,6 +179,7 @@ The protocol defines two foundational primitive types:
    ```
 
 ### 3.3 Client-Side Load Balancing
+
 Workstation and agent client scripts utilize lightweight round-robin load distribution across the cluster. If an individual node is rebooting or under maintenance (such as during SD card flashing or firmware updates), the client seamlessly shifts inference to the next healthy node:
 
 ```python
@@ -187,21 +196,27 @@ JETSON_NODES = [
 ## 4. Operational Workloads & In-Lab Applications
 
 ### 4.1 Two-Stage High-Volume Inbox & Document Triage (`find_bills_tev.py`)
+
 A production demonstration of the Jetson/Tev pipeline is the automated document and email triage engine. When scanning hundreds of raw messages:
+
 - **Stage 1 (Coarse Gate):** Tev evaluates an initial `noul` query (`is_bill`) across candidate headers in parallel across the Jetson nodes. Messages scoring below threshold (e.g., `< 0.80`) are immediately discarded in under 100ms.
 - **Stage 2 (Fine Taxonomy):** Only candidates exceeding the threshold trigger a secondary `choice` request to determine expense categorization.
 - **Result:** Zero external LLM token expenditure, zero latency degradation on the primary workstation, and complete avoidance of cloud API billing.
 
 ### 4.2 Agentic Tool-Execution Safety Gating
+
 Autonomous agents frequently require confirmation before dispatching disruptive bash commands, deleting files, or pushing network changes. Routing safety rubrics through Tev allows the system to evaluate:
+
 - *Is this command destructive to permanent storage?*
 - *Does this action cross environmental trust boundaries?*
 Tev provides an instantaneous policy check before yielding execution to the agent loop, analogous to test-time action verification for generative policies [5].
 
 ### 4.3 Memory Compaction & Candidate Promotion
+
 During agent "dreaming" and memory flush cycles, hundreds of raw interaction traces are evaluated. Tev acts as an automated filter, ranking interaction candidates by durability value before promoting high-signal facts into long-term `MEMORY.md` registers.
 
 ### 4.4 Multi-Stage Opportunity & Recruiting Triage (`job_scout.py` + `jetson_scorer.py`)
+
 A high-volume, asynchronous production workload demonstrating **role-specialized heterogeneous execution** across all four Jetson nodes is the lab's end-to-end automated opportunity-scouting and application pipeline, which compresses thousands of noisy public Applicant Tracking System (ATS) postings into a high-signal shortlist before ever waking up metered Step 2 frontier models with multi-file ground-truth context:
 
 ```mermaid
@@ -270,6 +285,7 @@ $$T_{\text{with}} = T_1 + (1 - d)\,T_2 < T_2 \iff d > \frac{T_1}{T_2}$$
 ### 6.2 Task-Completion Time Graphs & Data Binding
 
 The LaTeX build (`jetson-tev-cluster-whitepaper.tex`) renders **Figure 2** directly via `pgfplots` with two side-by-side panels:
+
 - **Panel (a) — Time to Task Completion (`p50` ms, WITHOUT `tev1` vs. WITH `tev1` + Step 2):** Data-driven grouped bar chart bound directly to `results/task_completion_times.csv` (currently zero-initialized / marked *Pilot Data Pending* so no synthetic data is plotted). Overwriting `results/task_completion_times.csv` with pilot runs and executing `make` regenerates the figure automatically.
 - **Panel (b) — Analytical Escalation-Tax Break-Even Region ($T_{\text{with}}/T_2$ vs. Deflection Rate $d$):** Closed-form curves illustrating net time saved ($T_{\text{with}} < T_2$) vs. latency penalty ($T_{\text{with}} > T_2$) across three $T_1/T_2$ ratios: Orin NX vs. local Step 2 (`0.03`), Orin NX vs. cloud Flash (`0.15`), and legacy `node903` vs. cloud Flash (`0.35`).
 
@@ -308,11 +324,13 @@ The LaTeX build (`jetson-tev-cluster-whitepaper.tex`) renders **Figure 2** direc
 ## 7. Current Limitations & Roadmap
 
 ### 7.1 Known Constraints
+
 - **Ollama Protocol Support:** While native `/v1/systemone` operates reliably across the Jetson cluster nodes, legacy Ollama v0.35 builds on certain workstation targets exhibited JSON parsing defects on object formats. Upgrading and standardizing runtime versions across all lab daemons remains an ongoing operational priority.
 - **Edge Storage Endurance & SRE Maintenance Tax:** MicroSD card corruption on edge nodes under heavy random I/O (as observed during the `node902` maintenance event) and legacy OS quirks (`node903` Ubuntu 18.04 / kernel 4.9) demonstrate that depreciated hardware carries \$0 CapEx but non-zero operational TCO. Moving to NVMe M.2 solid-state storage and explicitly measuring Mean Time Between Interventions (MTBI) and SRE maintenance hours is essential for rigorous TCO accounting.
 - **Prompt-Cache TTL Trade-Off & Escalation Tax:** High deflection rates (80–90%) can stretch intervals between System 2 escalations past ~5-minute upstream/local prompt-cache TTLs, risking cache-miss prefill storms on escalated turns; similarly, interactive workloads must satisfy the net timing break-even condition ($T_1 < d \cdot T_2$), and multi-step agent loops must guard against compounding error across decision hops (`[5]`).
 
 ### 7.2 Architectural Roadmap
+
 1. **Minimal Empirical Pilot (Immediate Priority):** Replay 200–500 anonymized OpenClaw events across `node900–903` (see `EXPERIMENTS-AND-USE-CASES.md`) to populate three core empirical tables before expanding manuscript prose: (a) deflection rate and three-zone cost-weighted accuracy/ECE (`[2]`), (b) Orin NX vs. `node903` vs. `chonk`/Gemini Flash latency and $T_1 < d \cdot T_2$ break-even, and (c) avoided full-context wake-ups (15k–60k tokens), prompt-cache TTL impact, and `chonk` VRAM-swap savings.
 2. **Dual Orin NX 64 GB Upgrade & Hardware Viability Frontier:** Complete the NVMe/32 GB rebuild of `node902` and benchmark Orin NX (`node900–902`), legacy Tegra (`node903`), and depreciated CPU-only x86 hardware to establish a concrete **Hardware Viability Frontier** and circular-IT embodied+operational carbon model.
 3. **Native OpenClaw Integration & \$17 Domain Fine-Tuning Track:** Wire `agents.defaults.decisionModel` in `openclaw.json` directly to the Jetson cluster (`[1]`) and, where zero-shot `tev1:0.8b` exhibits miscalibration on Stash House / OpenClaw rubrics, apply a one-time ~\$17 domain fine-tune (`[3, 4]`)—or a \$0 run on CU Boulder CURC Alpine Trailhead GPUs—rather than incurring recurring cloud API spend.

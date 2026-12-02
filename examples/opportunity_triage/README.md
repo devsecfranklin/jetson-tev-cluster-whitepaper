@@ -17,6 +17,7 @@ Sanitized, runnable reference implementation of the **6-stage role-specialized h
 ## Replicating the Pipeline
 
 ### 1. Configure Watchlist & Candidate Profile
+
 ```bash
 cp scout_config.example.yaml scout_config.yaml
 cp candidate_profile.example.txt candidate_profile.txt
@@ -24,6 +25,7 @@ export CANDIDATE_PROFILE_FILE="$(pwd)/candidate_profile.txt"
 ```
 
 ### 2. Run Stage 0 (Public ATS Ingestion — Zero LLM Calls)
+
 ```bash
 python3 job_scout.py --tier 1 --limit 25
 # Or target a single public board:
@@ -31,6 +33,7 @@ python3 job_scout.py --company anthropic --no-save
 ```
 
 ### 3. Smoke-Test Stage 1a + 1b Directly on the 4-Node Jetson Cluster
+
 ```bash
 python3 -c '
 from jetson_scorer import score_job_jetson
@@ -42,9 +45,11 @@ res = score_job_jetson(
 import json; print(json.dumps(res, indent=2))
 '
 ```
+
 *(Override `JETSON_EMBED_URL`, `JETSON_NODE900_URL`, `JETSON_NODE901_URL`, and `JETSON_NODE903_URL` if running against different node IPs or a single-node testbed.)*
 
 ### 4. Stage 3–5 (Shortlisted Escalation, PDF Gate & Audit Ledger)
+
 ```bash
 # Stage 3 (requires OPENROUTER_API_KEY and LaTeX ground truth in GROUND_TRUTH_DIR/sections/)
 export OPENROUTER_API_KEY="your-key"
@@ -60,5 +65,6 @@ python3 sync_tracker.py --check-cdle
 ```
 
 ## Notes on Sanitization & Reproducibility
+
 - All personal identifiers, personal salary floors, private claim numbers, and personal resume `.tex` sources have been removed and replaced by environment variables and `*.example.*` templates.
 - Public ATS endpoints polled in Stage 0 are unauthenticated JSON feeds, making Stage 0–1b immediately reproducible as a **zero-PII async batch benchmark** for **Experiment 0** (WITH vs. WITHOUT `tev1`) and **Experiment 1/9** ($\max(T_{900}, T_{901}, T_{903})$ barrier straggler and 2-question shared-prefill batching).

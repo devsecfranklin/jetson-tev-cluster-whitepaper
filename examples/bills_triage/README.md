@@ -6,6 +6,7 @@ Demonstrates **two-stage homogeneous round-robin triage** over inbox messages us
 2. **Stage 2 (`choice`):** Only messages crossing the threshold (`--threshold`, default `0.70`) invoke a structured taxonomy pass (`utilities`, `cloud_saas`, `telecom`, `insurance`, `housing`, `other`) — keeping all financial email content strictly inside the LAN perimeter with zero cloud LLM API calls.
 
 ## Prerequisites
+
 - At least one Ollama node serving `tev1:0.8b` with `/v1/systemone` enabled (configure `JETSON_NODES` inside [`find_bills_tev.py`](find_bills_tev.py)).
 - [`gog`](https://github.com/steipete/gogcli) CLI authenticated to your mailbox (or adapt `get_candidate_messages()` / `get_message_detail()` to read local `.eml`/IMAP fixtures).
 
