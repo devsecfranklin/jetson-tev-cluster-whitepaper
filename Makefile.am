@@ -24,6 +24,7 @@ EXTRA_DIST = \
 	EXPERIMENTS-AND-USE-CASES.md \
 	llms.txt \
 	CITATION.cff \
+	examples \
 	README.md \
 	bootstrap.sh \
 	aclocal/latex-m4

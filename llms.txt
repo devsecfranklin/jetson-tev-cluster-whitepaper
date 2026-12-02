@@ -15,6 +15,11 @@
 - [mybib.bib](mybib.bib): Complete BibTeX bibliography database (6 verified entries).
 - [CITATION.cff](CITATION.cff): Structured citation metadata (CFF 1.2.0).
 
+## Reference Production Source Code (`examples/`)
+- [examples/README.md](examples/README.md): Setup guide and map of sanitized, runnable reference implementations.
+- [examples/bills_triage/find_bills_tev.py](examples/bills_triage/find_bills_tev.py): Section 4.1 two-stage round-robin `noul` + `choice` inbox triage (`POST /v1/systemone`).
+- [examples/opportunity_triage/README.md](examples/opportunity_triage/README.md): Section 4.4 six-stage role-specialized pipeline (`job_scout.py`, `jetson_scorer.py`, `evaluator.py`, `build_verified_pdf.py`, `sync_tracker.py`, `scout_config.example.yaml`, `candidate_profile.example.txt`).
+
 ## Print Source & Build System
 - [jetson-tev-cluster-whitepaper.tex](jetson-tev-cluster-whitepaper.tex): Two-column LaTeX source (zero `--shell-escape`, `pgfplots` bound directly to `results/task_completion_times.csv`).
 - [jetson-tev-cluster-whitepaper.pdf](jetson-tev-cluster-whitepaper.pdf): Compiled human-readable PDF white paper.

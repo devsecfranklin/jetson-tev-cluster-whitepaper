@@ -36,6 +36,20 @@ configure
 configure~
 stamp-h1
 
+# Python & example runtime artifacts
+__pycache__/
+*.pyc
+.venv/
+examples/opportunity_triage/scout_config.yaml
+examples/opportunity_triage/candidate_profile.txt
+examples/opportunity_triage/scouted_cache.json
+examples/opportunity_triage/latest_scout.md
+examples/opportunity_triage/scout.log
+examples/opportunity_triage/applications.yaml
+examples/opportunity_triage/applications-tracker.xlsx
+examples/opportunity_triage/applications/
+examples/opportunity_triage/.backups/
+
 # OS / editor noise
 .DS_Store
 *~
