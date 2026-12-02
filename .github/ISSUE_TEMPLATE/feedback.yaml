@@ -1,39 +1,47 @@
-name: Feedback
-description: Leave feedback about this paper
+name: Paper Feedback & Peer Review
+description: Share peer-review notes, methodology suggestions, or typo/citation fixes for the white paper
 title: "[Feedback]: "
 labels: ["documentation", "feedback"]
 assignees:
-  - devsecfranklin
+  - n0ctilucent
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to leave feedback!
+        Thanks for taking the time to review **Edge-Accelerated Heuristic Triage (Project Tev)** and share feedback!
   - type: input
-    id: contact
+    id: section
     attributes:
-      label: Contact Details
-      description: How can we get in touch with you if we need more info?
-      placeholder: ex. email@example.com
+      label: Section, Figure, or Table
+      description: Which part of the white paper or experimental roadmap does this relate to?
+      placeholder: ex. Section 6, Figure 2, Table 2, or EXPERIMENTS-AND-USE-CASES.md
     validations:
       required: false
+  - type: dropdown
+    id: category
+    attributes:
+      label: Feedback Category
+      description: Select the category that best fits your comment
+      options:
+        - Peer review / methodology
+        - Typo, equation, or citation error
+        - Hardware / replication question
+        - General comment
+    validations:
+      required: true
   - type: textarea
     id: feedback
     attributes:
-      label: Your thoughts?
-      description: Enter your feedback
-      placeholder: Tell us what you see!
-      value: "Your well-considered feedback is appreciated! You can also paste error logs here."
+      label: Feedback Details
+      description: Enter your review notes, suggested edits, or questions
+      placeholder: Share your thoughts, suggested corrections, or paste relevant excerpts here...
     validations:
       required: true
-  - type: dropdown
-    id: type
+  - type: input
+    id: contact
     attributes:
-      label: type
-      description: Comment or error?
-      options:
-        - general comment
-        - found an error
-        - love note
+      label: Contact Details (Optional)
+      description: Optional affiliation or contact if you would like follow-up
+      placeholder: ex. name@institution.edu
     validations:
-      required: true
+      required: false
