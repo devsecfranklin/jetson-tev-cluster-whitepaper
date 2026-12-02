@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this white paper, experimental protocol, or benchmark datasets, please cite it as below."
 type: report
 title: "Edge-Accelerated Heuristic Triage: Operating Tev Decision Models on an NVIDIA Jetson Cluster"
-version: "1.2-draft"
+version: "1.3-empirical"
 date-released: "2026-12-02"
 authors:
   - family-names: "Diaz"
