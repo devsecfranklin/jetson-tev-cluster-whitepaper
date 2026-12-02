@@ -521,13 +521,13 @@ Figure~\ref{fig:task-completion} pairs the data-driven task-completion compariso
 %%% FULL-WIDTH FIGURE 2: TASK COMPLETION TIMES & BREAK-EVEN %%%
 \begin{figure*}[t]
 \centering
-\begin{minipage}[t]{0.485\textwidth}
+\begin{minipage}[t]{0.48\textwidth}
 \centering
 \begin{tikzpicture}
 \begin{axis}[
     ybar,
-    width=\linewidth,
-    height=5.4cm,
+    width=0.96\linewidth,
+    height=5.2cm,
     bar width=7pt,
     symbolic x coords={Inbox,Safety,Memory,Syslog,Routing},
     xtick=data,
@@ -541,14 +541,14 @@ Figure~\ref{fig:task-completion} pairs the data-driven task-completion compariso
     grid style={dashed, gray!35},
     enlarge x limits=0.14,
     legend style={
-        at={(0.5,1.04)},
+        at={(0.5,1.03)},
         anchor=south,
         legend columns=2,
         font=\scriptsize,
         draw=gray!50,
         fill=white
     },
-    title style={font=\footnotesize\bfseries, yshift=14pt},
+    title style={font=\footnotesize\bfseries, yshift=22pt},
     title={(a) Time to Task Completion: WITHOUT vs.\ WITH \texttt{tev1}}
 ]
 \addplot[fill=medgray!75, draw=black!70]
@@ -568,12 +568,12 @@ Figure~\ref{fig:task-completion} pairs the data-driven task-completion compariso
 \end{tikzpicture}
 \end{minipage}
 \hfill
-\begin{minipage}[t]{0.485\textwidth}
+\begin{minipage}[t]{0.48\textwidth}
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-    width=\linewidth,
-    height=5.4cm,
+    width=0.96\linewidth,
+    height=5.2cm,
     domain=0:100,
     samples=60,
     xmin=0, xmax=100,
@@ -585,14 +585,14 @@ Figure~\ref{fig:task-completion} pairs the data-driven task-completion compariso
     grid=both,
     grid style={dashed, gray!30},
     legend style={
-        at={(0.5,1.04)},
+        at={(0.5,1.03)},
         anchor=south,
         legend columns=2,
         font=\tiny,
         draw=gray!50,
         fill=white
     },
-    title style={font=\footnotesize\bfseries, yshift=16pt},
+    title style={font=\footnotesize\bfseries, yshift=26pt},
     title={(b) Analytical Escalation-Tax Break-Even ($T_{\text{with}}/T_2$)}
 ]
 \addplot[thick, darkblue] {0.03 + (1 - x/100)};
@@ -600,8 +600,8 @@ Figure~\ref{fig:task-completion} pairs the data-driven task-completion compariso
 \addplot[thick, orange!85!black, dashdotted] {0.35 + (1 - x/100)};
 \addplot[thick, red!75!black, dotted] {1.0};
 \legend{Orin NX / Local S2 ($0.03$), Orin NX / Flash ($0.15$), \texttt{node903} / Flash ($0.35$), Break-Even ($1.0\times$)}
-\node[font=\tiny\bfseries\color{codegreen}, align=left] at (axis cs:72,0.34) {Net Time Saved\\($T_{\text{with}} < T_2$)};
-\node[font=\tiny\bfseries\color{red!70!black}, align=left] at (axis cs:22,1.34) {Latency Penalty\\($T_{\text{with}} > T_2$)};
+\node[font=\tiny\bfseries\color{codegreen}, align=left] at (axis cs:36,0.22) {Net Time Saved\\($T_{\text{with}} < T_2$)};
+\node[font=\tiny\bfseries\color{red!70!black}, align=left] at (axis cs:24,1.36) {Latency Penalty\\($T_{\text{with}} > T_2$)};
 \end{axis}
 \end{tikzpicture}
 \end{minipage}
@@ -614,12 +614,13 @@ Figure~\ref{fig:task-completion} pairs the data-driven task-completion compariso
 \centering
 \caption{Paired A/B Evaluation Results Schema: Task-Completion Time, Callout Deflection, and Three-Zone Fidelity (WITHOUT \code{tev1} vs.\ WITH \code{tev1} + Step~2). Entries marked ``---'' await population from the $200$--$500$ event OpenClaw replay pilot.}
 \label{tab:results-latency}
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{>{\bfseries}l c c c c c c c}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}X c c c c c c c}
 \toprule
 \rowcolor{darkblue!12}
-Workload Category & Mode & Calls (No $\to$ With) & Deflection $d$ & $p_{50}$ Time (No $\to$ With) & $p_{95}$ Time (No $\to$ With) & Net Time $\Delta$ & 3-Zone Fidelity \\
+Workload Category & Mode & Calls (No$\to$With) & Defl.\ $d$ & $p_{50}$ (No$\to$With) & $p_{95}$ (No$\to$With) & Time $\Delta$ & 3-Zone Fid. \\
 \midrule
 Inbox / Document Triage      & Async & --- & --- & --- & --- & --- & --- \\
 Tool-Execution Safety Gate   & Sync  & --- & --- & --- & --- & --- & --- \\
@@ -627,7 +628,7 @@ Memory Compaction            & Async & --- & --- & --- & --- & --- & --- \\
 Syslog / Telemetry Filtering & Async & --- & --- & --- & --- & --- & --- \\
 Complexity Routing           & Sync  & --- & --- & --- & --- & --- & --- \\
 \midrule
-\textbf{Total / Weighted Mean} & --- & --- & --- & --- & --- & --- & --- \\
+Total / Weighted Mean        & ---   & --- & --- & --- & --- & --- & --- \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -637,9 +638,10 @@ Complexity Routing           & Sync  & --- & --- & --- & --- & --- & --- \\
 \centering
 \caption{Systems Economics \& Resource Impact Schema: Context-Wakeup Avoidance, Prompt-Cache TTL Drift, Workstation VRAM Isolation (\code{chonk}), and Annualized TCO Comparison.}
 \label{tab:results-economics}
-\small
+\footnotesize
+\setlength{\tabcolsep}{5pt}
 \renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{>{\bfseries}l c c c X}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}l c c c >{\raggedright\arraybackslash}X}
 \toprule
 \rowcolor{darkblue!12}
 Evaluation Dimension & Step~2 Only (No \code{tev1}) & With \code{tev1} + Step~2 & Delta ($\Delta$) & Measurement Source / Economic Lever \\
