@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Why We Shouldn't Send Unredacted Resumes to Cloud APIs: Edge AI and the Economics of Local Triage</title>
+</head>
+<body>
+<article>
+<h1>Why We Shouldn't Send Unredacted Resumes to Cloud APIs: Edge AI and the Economics of Local Triage</h1>
+<p>Every modern job search—and increasingly, every corporate recruiting workflow—has quietly adopted the same brute-force AI pattern: take a massive pile of raw HTML job descriptions, pair them with a candidate's complete, unredacted resume, and ship the entire payload over the internet to a frontier large language model.</p>
+<p>On the surface, it works. Frontier models are remarkably good at reading a 6,000-token job posting and telling you whether a candidate is a strong fit.</p>
+<p>Beneath the surface, however, this architecture suffers from two structural flaws that make it expensive, slow, and unnecessarily invasive: <strong>the cloud token tax</strong> and <strong>irreversible PII exposure</strong>.</p>
+<h2>The Hidden Cost of Brute-Force Cloud Triage</h2>
+<p>When an automated discovery pipeline scrapes career boards or public ATS feeds, the raw payloads are overwhelmingly noise. A typical job posting carries thousands of tokens of DOM boilerplate, legal disclaimers, benefits copy, and formatting markup. Evaluating 500 daily listings against a 2,000-token resume easily burns 4.5 million input tokens per sweep—and that is before a single agentic follow-up turn or document-tailoring step occurs.</p>
+<p>In enterprise and autonomous agent workflows, this creates what I call the <strong>context-wakeup tax</strong>. Invoking a heavyweight reasoning model—whether on a metered cloud endpoint or a local workstation GPU—carries real latency and financial overhead. When 90% to 95% of incoming opportunities fail basic constraints (wrong location, mismatched domain, non-viable compensation, or duplicate listings), paying frontier-model rates to reject obvious non-matches is pure operational waste.</p>
+<h2>The Privacy Paradox in AI-Assisted Hiring</h2>
+<p>The second problem is more consequential. A resume is one of the highest-density collections of Personally Identifiable Information (PII) an individual owns: full name, home address, phone number, email, complete employment timeline, and sensitive project histories.</p>
+<p>Once unredacted candidate data is transmitted to an external inference endpoint, data minimization is gone. Even with enterprise zero-retention agreements, shipping raw personal identifiers across third-party APIs for basic first-pass filtering violates the core security principle of <strong>least privilege</strong>: an upstream model does not need to know where a candidate lives or who their current employer is just to determine whether a job description requires distributed systems experience.</p>
+<h2>Moving "System 1" Triage to the Edge</h2>
+<p>In cognitive science, Daniel Kahneman popularized the distinction between <strong>System 1</strong> (fast, instinctive, low-effort filtering) and <strong>System 2</strong> (slow, deliberate, analytical reasoning). AI systems benefit from the exact same division of labor.</p>
+<p>Instead of asking a massive cloud model to act as both bouncer and strategist, we built and benchmarked a <strong>multi-stage local triage pipeline</strong> running on a small, low-power cluster of four identical embedded ARM64 edge boards (NVIDIA Jetson Nano 2GB nodes). Rather than trying to run giant conversational models on constrained hardware, the cluster handles fast, deterministic gating and compact, quantized classification (<code>tev1:0.8b</code>) right inside the local network perimeter.</p>
+<p>Here is how the funnel compresses noise before a single byte ever leaves the building:</p>
+<ol>
+<li><strong>Ingestion &amp; Markup Stripping (Zero Neural Compute):</strong> Public ATS feeds are fetched asynchronously, deduplicated across a 30-day window, and stripped of HTML boilerplate. In our production evaluation, deterministic pre-filtering alone compressed <strong>7,763 raw postings down to 320 qualified candidates</strong>—a <strong>95.9% reduction</strong> in volume before any language model was invoked.</li>
+<li><strong>Deterministic Heuristic Gates:</strong> Pure-Python rules evaluate hard invariants—domain anchors, negative keyword exclusions, and token-length boundaries—in roughly 3 milliseconds per listing. Anything failing hard constraints is dropped immediately at zero GPU cost.</li>
+<li><strong>Local PII Redaction Boundary:</strong> Before any candidate profile enters an inference prompt, a local sanitizer strips direct personal identifiers and replaces them with anonymized structural capability tokens.</li>
+<li><strong>Quantized Edge Scoring (<code>System 1</code>):</strong> Surviving postings are evaluated against the anonymized capability profile across parallel shards on the embedded edge cluster. Instead of generating verbose prose, the edge models emit calibrated probability scores across structured rubric criteria—eliminating token-generation overhead while isolating memory usage within a 1.9 GiB RAM envelope.</li>
+<li><strong>Selective Escalation (<code>System 2</code>):</strong> Only high-affinity matches cross the threshold into deep reasoning—where a larger model synthesizes tailored application artifacts using strictly sanitized context.</li>
+</ol>
+<h2>The Strategic Takeaway: Deflection Over Raw Speed</h2>
+<p>A common misconception about edge AI is that small embedded boards must beat datacenter GPUs in raw tokens-per-second to be useful. In practice, individual token generation on a 2GB embedded board is slower than a cloud datacenter GPU—and it does not need to be faster.</p>
+<p>The economic and operational win comes from <strong>callout deflection</strong> and <strong>shared-prefill batching</strong>. By evaluating multiple rubric criteria in a single shared-prefill pass and deflecting more than 90% of routine decisions locally, the edge cluster eliminates cloud API bills, prevents desktop GPU memory thrashing during interactive work, and establishes a strict <strong>zero-egress boundary</strong> for sensitive data.</p>
+<p>For organizations deploying autonomous agents across HR, compliance, security telemetry, or document triage, the lesson is clear: stop routing every trivial binary decision to a frontier model. Put lightweight, privacy-preserving System 1 gates at the edge, and reserve your heavy compute for the 5% of decisions that actually require deep reasoning.</p>
+<hr />
+<p><strong>Read the Full Technical Architecture, Implementation &amp; White Paper:</strong></p>
+<p>For the complete 5-stage pipeline breakdown, reference Python heuristic gate implementation, embedded cluster benchmarks, and full LaTeX/PDF white paper:</p>
+<ul>
+<li>👉 <strong>Canonical Technical Post (Bitsmasher Lab):</strong> <a href="https://www.bitsmasher.net/research/blog/2026-12-02-edge-computing-heuristic-job-discovery.html">https://www.bitsmasher.net/research/blog/2026-12-02-edge-computing-heuristic-job-discovery.html</a></li>
+<li>📄 <strong>Technical White Paper (<code>v1.3.0-empirical</code> + PDF):</strong> <a href="https://github.com/devsecfranklin/jetson-tev-cluster-whitepaper/releases/tag/v1.3.0-empirical">https://github.com/devsecfranklin/jetson-tev-cluster-whitepaper/releases/tag/v1.3.0-empirical</a></li>
+</ul>
+</article>
+</body>
+</html>

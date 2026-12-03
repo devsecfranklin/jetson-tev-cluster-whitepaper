@@ -42,7 +42,9 @@ For organizations deploying autonomous agents across HR, compliance, security te
 
 ---
 
-**Read the Full Technical Architecture & Implementation:**
+**Read the Full Technical Architecture, Implementation & White Paper:**
 
-For the complete 5-stage pipeline breakdown, reference Python heuristic gate implementation, and embedded cluster benchmarks, read the canonical technical post on Bitsmasher Lab:
-👉 **<https://www.bitsmasher.net/research/blog/2026-12-02-edge-computing-heuristic-job-discovery.html>**
+For the complete 5-stage pipeline breakdown, reference Python heuristic gate implementation, embedded cluster benchmarks, and full LaTeX/PDF white paper:
+
+- 👉 **Canonical Technical Post (Bitsmasher Lab):** <https://www.bitsmasher.net/research/blog/2026-12-02-edge-computing-heuristic-job-discovery.html>
+- 📄 **Technical White Paper (`v1.3.0-empirical` + PDF):** <https://github.com/devsecfranklin/jetson-tev-cluster-whitepaper/releases/tag/v1.3.0-empirical>
